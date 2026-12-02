@@ -2,7 +2,7 @@
 
 The repository is the durable supply boundary for MicroBundle artifacts.
 
-It does **not** compose bundles, arbitrate dependencies, host Experiences, or provide query/database semantics.
+It does **not** compose bundles, arbitrate dependencies, execute a runtime, host Experiences, or provide query/database semantics.
 
 ## Boundary
 
@@ -31,6 +31,11 @@ Azure Blob Storage
           |
           v
    RuntimeAssembly
+          |
+          v
+    FSM_Execution
+   execution boundaries
+   nested execution
 ```
 
 ## Artifact identity
@@ -108,6 +113,10 @@ FSM_COS
    dependency closure
    load / arbitration
    RuntimeAssembly
+          |
+          v
+FSM_Execution
+   execution boundaries
 ```
 
 Experience artifact identity is:
