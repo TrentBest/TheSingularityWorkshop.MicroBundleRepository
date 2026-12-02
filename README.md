@@ -10,10 +10,12 @@ The repository locates and delivers verified MicroBundle artifacts; it is not th
 
 ```mermaid
 flowchart TD
-  H[Host / cache] --> R[IMicroBundleRepository]
-  R --> S[Azure Blob Storage]
-  S --> V[Artifact bytes + identity]
-  V --> C[FSM_COS composition]
+  H[Host / cache] --> R[MicroBundleRepository]
+  R --> S[Durable storage]
+  S --> V[Verified immutable artifact bytes]
+  V --> C[FSM_COS: dependency closure + composition]
+  C --> A[RuntimeAssembly]
+  A --> E[FSM_Execution: execution boundaries]
 ```
 
 ## 🟦 01 What
@@ -85,11 +87,16 @@ Azure Blob Storage
           |
           v
    RuntimeAssembly
+          |
+          v
+    FSM_Execution
+   execution boundaries
+   nested execution
 ~~~
 
 The architectural invariant is simple:
 
-> **Blob Storage is the substrate. The repository is the delivery boundary. FSM_COS is the composition boundary.**
+> **Blob Storage is the substrate. MicroBundleRepository is the delivery boundary. FSM_COS is the composition boundary. FSM_Execution owns execution of the resulting runtime.**
 
 ## Artifact identity
 
