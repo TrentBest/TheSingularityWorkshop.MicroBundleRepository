@@ -54,6 +54,67 @@ The live Sith policy check fails until the owner reduces the branch inventory to
 
 ---
 
+# Branch reconciliation — current audit
+
+**Audit date:** 2026-12-02  
+**Audited development head:** `0bd4a15e7bd0073ec2d677bd652994e1843b68c0`  
+**Audited master head:** `75fa0d1c134901ba171a030bdcc138830e0eef7f`  
+**Live remote inventory:** 15 branches. Canonical policy remains exactly `master` + `development`. Every noncanonical branch was compared against the current `development` head. No branch was deleted, force-pushed, merged, or modified by this audit.
+
+## Current inventory
+
+Ahead/behind counts below compare each branch as the head against current `development`. “Ahead” is branch-only history; it is not automatically useful or safe to merge.
+
+| Branch | Ahead / behind | Current relationship / PR | Disposition |
+|---|---:|---|---|
+| `master` | — | Canonical released baseline; head `75fa0d1c` | Retain unchanged |
+| `development` | — | Canonical active integration; head `0bd4a15e` | Retain |
+| `adp/rest-identity-workshop-auth` | 0 / 81 | PR #40 merged; branch head is already reachable from development | **READY FOR OWNER DELETION** |
+| `adp/revision-identity-reconcile` | 0 / 87 | PR #39 merged; branch head is already reachable from development | **READY FOR OWNER DELETION** |
+| `feat/workshop-rest-publisher` | 1 / 56 | PR #41 merged; its only branch-only file is an older branch-audit document, superseded by this current audit | **READY FOR OWNER DELETION** |
+| `feature/aspnetcore-10-dependencies` | 1 / 129 | PR #37 closed unmerged; its only changed test-project file has the same blob SHA as current development (`83009ff8a62e33e768363fd8c60c3a23f03bd80c`) | **READY FOR OWNER DELETION** |
+| `feature/microbundle-publisher` | 47 / 431 | PR #17 superseded by merged REST/auth + publisher work (#40/#41) and the separate FSM_COS integration package; old assembly-payload approach was not adopted | **READY FOR OWNER DELETION** |
+| `feature/revision-identity-bindings` | 68 / 200 | PR #33 superseded by merged PR #39; its older identity implementation is replaced by the current repository-owned durable binding contract and tests | **READY FOR OWNER DELETION** |
+| `work/portable-artifact-identity-contract` | 8 / 123 | PR #38 closed unmerged; its identity class/tests/architecture proposal are superseded by the stricter integrated PR #39 contract | **READY FOR OWNER DELETION** |
+| `docs/visual-readme` | 36 / 431 | No current PR; contains historical visuals plus superseded assembly-payload/materializer work | Retain pending final unique-content disposition |
+| `feature/ontology-address-mapping` | 35 / 200 | PR #31 remains open; public numeric-address replacement conflicts with the compatibility-preserving identity model | Retain for selective salvage; do not merge wholesale |
+| `work/microbundle-artifact-discovery` | 104 / 431 | PR #21 remains open; pagination/metadata/docs/tests need selective reconciliation | Retain for selective salvage; do not merge wholesale |
+| `fix/repository-boundary` | 36 / 431 | PR #11 closed unmerged; unique boundary diagrams/docs and historical host changes remain to be dispositioned | Retain pending selective content review |
+| `release-prep/core-1.0.0` | 59 / 431 | PR #12 closed unmerged; contains unique theory/federation/build-graph documents and historical payload implementation | Retain pending document salvage |
+| `release-prep/rest-1.0.0` | 28 / 431 | PR #13 closed unmerged; contains a unique REST release checklist/visual and historical host/workflow changes | Retain pending checklist salvage |
+
+## Deletion readiness
+
+**READY FOR OWNER DELETION: seven branches.** These exact refs are candidates only; the owner must recheck their remote heads and remove them manually in one audited batch.
+
+- `TrentBest/TheSingularityWorkshop.MicroBundleRepository:adp/rest-identity-workshop-auth` — PR #40 is merged and the branch has zero commits ahead of development.
+- `TrentBest/TheSingularityWorkshop.MicroBundleRepository:adp/revision-identity-reconcile` — PR #39 is merged and the branch has zero commits ahead of development.
+- `TrentBest/TheSingularityWorkshop.MicroBundleRepository:feat/workshop-rest-publisher` — PR #41 is merged; the single ahead commit is only an outdated branch-reconciliation snapshot, superseded by current development.
+- `TrentBest/TheSingularityWorkshop.MicroBundleRepository:feature/aspnetcore-10-dependencies` — PR #37 is closed; its only changed file is byte-identical to current development.
+- `TrentBest/TheSingularityWorkshop.MicroBundleRepository:feature/microbundle-publisher` — PR #17 is superseded by the merged authenticated publisher CLI and the separate FSM_COS integration package; its old assembly-payload proposal was deliberately not carried forward.
+- `TrentBest/TheSingularityWorkshop.MicroBundleRepository:feature/revision-identity-bindings` — PR #33 is superseded by PR #39's integrated identity implementation, persistence adapters, concurrency protocol, and expanded tests.
+- `TrentBest/TheSingularityWorkshop.MicroBundleRepository:work/portable-artifact-identity-contract` — PR #38's identity model/class/tests are superseded by the stricter implementation and documentation in PR #39.
+
+Removing these seven would reduce the inventory from 15 to 8. **Six surplus refs would still require reconciliation.** No deletion was performed.
+
+## Retain — not deletion-approved
+
+- `docs/visual-readme` — the architecture/publication SVGs are already represented in current development, but retain until the branch's historical integration/materializer and any remaining visual/documentation delta have a final explicit disposition.
+- `feature/ontology-address-mapping` — review compatible CLI/REST/resolver work selectively; its public numeric-address replacement conflicts with the accepted compatibility contract.
+- `work/microbundle-artifact-discovery` — preserve the bounded pagination, Azure cursor, REST query-encoding, and documentation/test ideas; do not merge the 104-ahead / 431-behind branch wholesale.
+- `fix/repository-boundary` — retain its unique boundary visuals/docs until selectively reconciled; its old host/REST code is not safe to transplant.
+- `release-prep/core-1.0.0` — retain `CORE_CONTRACT.md`, `FEDERATED_HOSTING.md`, `PACKAGE_BUILD_GRAPH.md`, `REPOSITORY_THEORY.md`, and the federation visual for selective modernization.
+- `release-prep/rest-1.0.0` — retain `REST_RELEASE_1_0.md` and its release-frontier visual for selective modernization; do not revive its historical dependency closure or workflow.
+
+## Validation and policy
+
+- The current documentation-only changes do not alter package code or publication configuration.
+- The latest prior run on the same source tree passed the regular Build and Test job and package verification/packing. Its source-integration build failed in the checked-out FSM_REST development source at `RestFsmExecutor.cs` with CS0234 references to the removed `TheSingularityWorkshop.FSM_API.FSM_API` namespace; the source-integrated test step was skipped. This is an upstream FSM_REST/FSM_API compatibility failure, not a repository-source compile failure.
+- The Sith Policy workflow correctly fails while the live inventory contains 15 branches instead of exactly `master` and `development`. Do not weaken or bypass this gate.
+- The publish condition remains disabled. No NuGet publication, release, deployment, `master` change, merge, force-push, or branch deletion is authorized by this audit.
+
+---
+
 ## Previous audit history
 
 **Purpose:** preserve every unique implementation, test, document, visual, and release artifact; then reduce this repository to exactly `master` and `development`.
