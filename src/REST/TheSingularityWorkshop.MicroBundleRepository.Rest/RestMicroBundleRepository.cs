@@ -47,6 +47,34 @@ public sealed class RestMicroBundleRepository : IMicroBundleIdentityRepository, 
         return new MicroBundleArtifact(address, content);
     }
 
+
+    /// <summary>Lists one bounded page of stored artifact identities without downloading payloads.</summary>
+    public async ValueTask<MicroBundleArtifactListPage> ListPageAsync(
+        MicroBundleArtifactListRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+
+        var query = new List<string> { $"pageSize={request.PageSize}" };
+        if (request.ContinuationToken is not null)
+            query.Add($"continuationToken={Uri.EscapeDataString(request.ContinuationToken)}");
+        if (request.BundleId is ulong bundleId)
+            query.Add($"bundleId={bundleId}");
+        if (request.Version is not null)
+            query.Add($"version={Uri.EscapeDataString(request.Version)}");
+
+        var uri = new Uri(_baseUri, $"api/microbundles/identities?{string.Join("&", query)}");
+        var response = await _transport.SendAsync(new RestRequest("GET", uri), cancellationToken);
+        EnsureSuccess(response);
+
+        var dto = JsonSerializer.Deserialize<MicroBundleArtifactListPageDto>(response.Body, JsonOptions)
+            ?? throw new InvalidOperationException("The repository REST API returned an empty artifact-list response.");
+
+        var addresses = dto.Items.Select(item =>
+            new MicroBundleArtifactAddress(item.BundleId, item.Version, item.ContentHash)).ToArray();
+        return new MicroBundleArtifactListPage(addresses, dto.ContinuationToken);
+    }
+
     public async ValueTask PutAsync(
         MicroBundleArtifact artifact,
         CancellationToken cancellationToken = default)
