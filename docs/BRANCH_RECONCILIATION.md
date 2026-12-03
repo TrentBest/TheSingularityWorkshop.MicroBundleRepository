@@ -307,22 +307,44 @@ The remaining PR #21 delta is not accepted wholesale: semantic-address metadata,
 No PR merge/close, release, NuGet publication, deployment, `master` change, force-push, or branch deletion was performed.
 
 
-### Live branch inventory refresh — 2026-12-02
+### Live branch inventory refresh — 2026-12-03
 
-**Audited development head:** `0b1eedcd78e71c0583cb5300ca232553ba91a6c8`  
-**Live inventory:** 8 branches (one complete GitHub branch-search page; no continuation results). The seven branches previously marked ready for owner deletion are now absent from the live search. This audit did not delete branches and does not attribute their removal to any actor.
+**Audited development head:** `18fd2b16676fcc1cf5126893eec02e42834bc4ee`  
+**Live inventory:** 8 branches, independently confirmed from the complete GitHub branch listing. Canonical policy remains exactly `master` + `development`. No branch was deleted, merged, force-pushed, or modified by this audit.
 
-| Live branch | Ahead / behind current development | Disposition |
-|---|---:|---|
-| `master` | — | Canonical released baseline; retain unchanged |
-| `development` | — | Canonical active integration; retain |
-| `docs/visual-readme` | 36 / 439 | Retain pending final unique-content disposition |
-| `feature/ontology-address-mapping` | 35 / 208 | Retain for selective salvage; do not merge wholesale |
-| `fix/repository-boundary` | 36 / 439 | Retain pending unique boundary documentation review |
-| `release-prep/core-1.0.0` | 59 / 439 | Retain for theory/federation/release-document salvage |
-| `release-prep/rest-1.0.0` | 28 / 439 | Retain for REST release checklist/visual salvage |
-| `work/microbundle-artifact-discovery` | 104 / 439 | PR #21 remains open/draft; pagination client gap has now been implemented on development; retain until remaining unique deltas are dispositioned |
+| Live branch | Head | Ahead / behind current development | Disposition |
+|---|---|---:|---|
+| `master` | `d3e55cb1` | — | Canonical released baseline; retain unchanged |
+| `development` | `18fd2b16` | — | Canonical active integration; retain |
+| `docs/visual-readme` | `f781ddb8` | 36 / 439 | Retain pending unique visual/docs disposition |
+| `feature/ontology-address-mapping` | `4f6d2551` | 35 / 209 | Retain; inspect compatible identity/catalog changes selectively |
+| `fix/repository-boundary` | `44dc8e34` | 36 / 440 | Retain pending unique boundary-document disposition |
+| `release-prep/core-1.0.0` | `7bc9067c` | 59 / 440 | Retain pending theory/federation documentation review; no release approval |
+| `release-prep/rest-1.0.0` | `537f4e2b` | 28 / 440 | Retain pending REST release checklist/document review; no release approval |
+| `work/microbundle-artifact-discovery` | `7ad6cd14` | 104 / 440 | PR #21 remains open/draft and substantially diverged; retain for selective disposition, not wholesale merge |
 
-The six surplus branches were freshly compared against current development. All remain diverged from the canonical integration branch; ahead commits are not approval to merge. The PR #21 pagination gap is now implemented on development, but its remaining semantic metadata, materializer/assembly-payload, documentation, package, and workflow changes are not accepted wholesale.
+Ahead commits are branch-only history, not approval to merge. The prior seven deletion candidates remain absent from the live listing; this audit did not delete them and does not attribute their disappearance to any actor.
 
-The Sith policy still requires exactly two branches, `master` and `development`. The current observed inventory has six surplus refs. No deletion, merge, force-push, release, publication, deployment, or `master` modification was performed by this audit.
+#### PR #21 remaining unique implementation review
+
+The bounded artifact-identity listing capability is now integrated on `development`, including the REST client pagination gap. The remaining candidate changes were reviewed against the current ownership boundary:
+
+- **Assembly envelope in Core — do not transplant.** The candidate `MicroBundleAssemblyPayload` makes Core depend on `FSM_Serialization`, although current Core is intentionally dependency-light and stores opaque bytes. The envelope is a representation-specific concern, not part of repository artifact identity or generic storage.
+- **Assembly materializer — do not transplant into Repository.** The candidate adapter uses `Assembly.Load`, reflection, and `Activator.CreateInstance` to load and instantiate artifact-provided code. That crosses from verified byte delivery into code loading/activation. Repository must stop at verified bytes; composition/materialization and execution policy require their own explicitly governed boundary. A namespace move alone does not establish a safe execution boundary.
+- **Semantic-address blob metadata — defer pending contract.** The candidate's optional OntologyAddress metadata is separate from the content hash/path, which is directionally correct, but the current development artifact model does not carry that property and the portable identity contract is canonical ontology string + exact version + digest. Do not introduce an Azure-only semantic-address round trip until Domain/FSM_COS consumers agree on its canonical shape, validation, and ownership. It must never become an alternative artifact identity or a resolution shortcut.
+- **README, package/project, and workflow changes — review independently.** Do not copy wholesale from the 104-ahead branch. Current security middleware, source-integration checks, package verification, and disabled publish gate remain authoritative.
+
+#### Current verification
+
+At `18fd2b16676fcc1cf5126893eec02e42834bc4ee`:
+
+- Build and Test: passed.
+- Source integration: passed.
+- Package verification/packing: passed.
+- Package publish: skipped.
+- Sith permanent branch policy: failed because six surplus refs remain.
+- CiAi Repository Observation for the superseded run was cancelled; this is not a repository-code failure.
+
+Evidence: Build/Test run [#47013102116](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47013102116), Package run [#47013102000](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47013102000), Sith run [#47013102054](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47013102054).
+
+The six surplus refs remain owner-controlled cleanup/reconciliation work. Do not weaken Sith policy, merge a divergent branch, publish packages, deploy, change `master`, or delete branches as part of this audit.
