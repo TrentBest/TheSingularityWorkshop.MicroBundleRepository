@@ -348,3 +348,50 @@ At `18fd2b16676fcc1cf5126893eec02e42834bc4ee`:
 Evidence: Build/Test run [#47013102116](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47013102116), Package run [#47013102000](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47013102000), Sith run [#47013102054](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47013102054).
 
 The six surplus refs remain owner-controlled cleanup/reconciliation work. Do not weaken Sith policy, merge a divergent branch, publish packages, deploy, change `master`, or delete branches as part of this audit.
+
+
+---
+
+## Branch reconciliation refresh — 2026-12-03
+
+**Audited development head:** `f20e32569662cea1a3d8b7c5b44a8d6c45ef46c8`  
+**Live remote inventory:** 8 branches. The permanent policy remains exactly `master` + `development`. No branch was deleted, force-pushed, merged, or modified by this refresh.
+
+### Live inventory and current comparison
+
+| Branch | Ahead / behind development | Current relationship | Disposition |
+|---|---:|---|---|
+| `master` | — | Permanent released baseline | Retain unchanged |
+| `development` | — | Current integration head `f20e3256` | Retain |
+| `docs/visual-readme` | 36 / 441 | Historical visual/docs branch; also carries superseded assembly-envelope/materializer changes | Retain pending selective visual/docs audit; do not merge wholesale |
+| `feature/ontology-address-mapping` | 35 / 210 | PR #31 open, draft; head `4f6d2551` | Retain pending selective review; current replacement address model is incompatible |
+| `fix/repository-boundary` | 36 / 441 | Historical boundary/docs branch | Retain pending selective docs/visual audit; do not merge wholesale |
+| `release-prep/core-1.0.0` | 59 / 441 | Historical release-prep branch | Retain unique theory/federation/build-graph docs for modernization; reject old Core assembly envelope/materializer and stale workflow |
+| `release-prep/rest-1.0.0` | 28 / 441 | Historical REST release-prep branch | Retain unique REST release checklist/visual for modernization; reject stale workflow and removed catalog/materializer changes |
+| `work/microbundle-artifact-discovery` | 104 / 441 | PR #21 open, draft; head `7ad6cd14` | Retain pending selective pagination/docs/test reconciliation; do not merge wholesale |
+
+The inventory is now 8 branches, not the previously recorded 15. The six surplus refs above remain; no deletion was performed or authorized by this audit. The Sith branch-policy workflow must continue to fail closed until the owner reduces the inventory to exactly `master` and `development`.
+
+### PR #31 — ontology-address mapping compatibility review
+
+Reviewed PR #31 head `4f6d25513196aac463fd73ae833b82795df111f6` against current `development` and the integrated PR #39 identity implementation.
+
+The portable identity concept `(ontology, exact version, SHA-256)` is already represented by `MicroBundleArtifactIdentity`, with `MicroBundleIdentityBinding` mapping it to the existing numeric `MicroBundleArtifactAddress`. PR #39 deliberately retained the numeric repository-local address for compatibility and kept the portable identity as a separate contract.
+
+PR #31 currently replaces `MicroBundleArtifactAddress(ulong, version, hash)` with an ontology-string address, bypasses `IMicroBundleIdentityRepository`, and rejects hierarchical ontology identifiers containing `/` even though the current canonical identity model supports identifiers such as `workshop/example`. It also changes REST/CLI surfaces and storage mapping semantics. The local index gate is only a process-local `SemaphoreSlim`, unlike the integrated cross-process identity writer coordination. These are substantive compatibility issues, not cosmetic differences.
+
+A COMMENT review was posted to PR #31 (review ID `6162735865`) recommending that it remain draft and that only isolated changes be considered after reconciliation with the existing identity binding contract, authenticated publisher contract, and separate FSM_COS integration package. Do not merge or rebase this branch wholesale.
+
+### Current work and open follow-ups
+
+- PR #21 remains open/draft. Its artifact pagination and selected REST discovery work remain candidates for selective salvage. Its old Core assembly payload and in-process assembly materializer are not accepted repository responsibilities.
+- PR #39 is merged. Durable revision identity and repository-local bindings are integrated; issue #32's repository implementation objective is present, while downstream consumer proof remains a separate concern.
+- Issue #34 remains open for the filesystem parent-directory durability boundary. Current docs must continue to distinguish flushed file contents/process-crash behavior from full sudden-power-loss directory-entry durability.
+- Issue #43 requests filesystem implementations of the existing Experience artifact repository and publication catalog contracts. This is a bounded provider task and should reuse the existing contracts; it must not introduce parallel schemas or imply cross-process compare-and-swap semantics absent from `IExperienceCatalog`.
+- The release-prep branches contain potentially valuable theory/checklist material, but no source workflow or historical assembly materializer is approved for transplant.
+
+### Policy and release safety
+
+- Keep package publication disabled.
+- No merge, release, deployment, force-push, branch deletion, or `master` change was performed or authorized.
+- Recheck exact remote heads immediately before any owner-performed branch cleanup.
