@@ -7,7 +7,7 @@ using TheSingularityWorkshop.MicroBundleRepository.Core;
 namespace TheSingularityWorkshop.MicroBundleRepository.Rest;
 
 /// <summary>Accesses a MicroBundle repository through the FSM_REST transport boundary.</summary>
-public sealed class RestMicroBundleRepository : IMicroBundleIdentityRepository
+public sealed class RestMicroBundleRepository : IMicroBundleIdentityRepository, IMicroBundleArtifactCatalog
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly IRestTransport _transport;
