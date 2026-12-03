@@ -305,3 +305,24 @@ The first verification run exposed one test assertion failure (the URI display r
 The remaining PR #21 delta is not accepted wholesale: semantic-address metadata, assembly-payload/materializer work, README rewrites, package/project changes, and workflow changes remain separate review items. In particular, optional semantic metadata must not silently become part of artifact identity, and the candidate host/workflow changes must not replace current fail-closed write authorization, body-size limits, or CORS allowlisting.
 
 No PR merge/close, release, NuGet publication, deployment, `master` change, force-push, or branch deletion was performed.
+
+
+### Live branch inventory refresh — 2026-12-02
+
+**Audited development head:** `0b1eedcd78e71c0583cb5300ca232553ba91a6c8`  
+**Live inventory:** 8 branches (one complete GitHub branch-search page; no continuation results). The seven branches previously marked ready for owner deletion are now absent from the live search. This audit did not delete branches and does not attribute their removal to any actor.
+
+| Live branch | Ahead / behind current development | Disposition |
+|---|---:|---|
+| `master` | — | Canonical released baseline; retain unchanged |
+| `development` | — | Canonical active integration; retain |
+| `docs/visual-readme` | 36 / 439 | Retain pending final unique-content disposition |
+| `feature/ontology-address-mapping` | 35 / 208 | Retain for selective salvage; do not merge wholesale |
+| `fix/repository-boundary` | 36 / 439 | Retain pending unique boundary documentation review |
+| `release-prep/core-1.0.0` | 59 / 439 | Retain for theory/federation/release-document salvage |
+| `release-prep/rest-1.0.0` | 28 / 439 | Retain for REST release checklist/visual salvage |
+| `work/microbundle-artifact-discovery` | 104 / 439 | PR #21 remains open/draft; pagination client gap has now been implemented on development; retain until remaining unique deltas are dispositioned |
+
+The six surplus branches were freshly compared against current development. All remain diverged from the canonical integration branch; ahead commits are not approval to merge. The PR #21 pagination gap is now implemented on development, but its remaining semantic metadata, materializer/assembly-payload, documentation, package, and workflow changes are not accepted wholesale.
+
+The Sith policy still requires exactly two branches, `master` and `development`. The current observed inventory has six surplus refs. No deletion, merge, force-push, release, publication, deployment, or `master` modification was performed by this audit.
