@@ -273,3 +273,35 @@ A direct source inspection of current `development` confirms the following imple
 - **Verification still required:** Core request validation (page-size bounds, version requires BundleId, invalid version rejection), Azure multi-page traversal (including skipped malformed names and empty filtered pages), cancellation, exact filtering, local behavior, REST URI escaping of reserved continuation-token characters, and host endpoint response/query validation. No tests have been run or claimed by this source review.
 
 Disposition: implement the new capability in Core and both storage adapters without changing `IMicroBundleRepositoryObserver`; then add the separate REST client/route and tests. Keep the old unpaged observer endpoint for compatibility until callers can be deliberately migrated. This inspection changes no runtime code and does not authorize a merge, publication, deployment, branch deletion, or `master` modification.
+
+
+### PR #21 selective pagination reconciliation — 2026-12-02 follow-up
+
+**Current development head:** `5d4abb31c903c86c66bb45a94186c97fbc309e55`  
+**Current PR #21 comparison:** 104 commits ahead / 437 behind; merge base remains `a7b3632b33215fbdceeca1b7e056142793e9a7cb`.  
+**Disposition:** retain the historical draft branch; do not merge or rebase it wholesale.
+
+A fresh source inspection found that most of PR #21's bounded discovery work had already been integrated into development after the earlier 2026-11-13 source review:
+
+- Core request/page records and the separate `IMicroBundleArtifactCatalog` capability are present.
+- Local filesystem and Azure adapters implement bounded identity-only pages.
+- Azure uses provider continuation tokens, skips malformed blob identities, applies exact version filtering, and preserves continuation when a filtered provider page is empty.
+- The host exposes `GET /api/microbundles/identities`; the existing `GET /api/microbundles` remains the operational-observation endpoint and was not repurposed.
+
+The missing REST-client capability was implemented directly on development:
+
+- `RestMicroBundleRepository` now implements `IMicroBundleArtifactCatalog`.
+- `ListPageAsync` calls the existing `/api/microbundles/identities` endpoint and converts identity DTOs into `MicroBundleArtifactAddress` values.
+- Page size, optional BundleId/version filters, and opaque continuation tokens are forwarded. Query values are escaped.
+- Tests cover filtered identity results, reserved continuation-token characters, and an empty result page that still carries a continuation token.
+
+Implementation commits:
+- `4a2d3982258a30734aa32d2886cd4513a6dac2bd` — REST client catalog pagination.
+- `24b61936a0823f804cd4ce62b94596bacb563831` — REST pagination tests.
+- `5d4abb31c903c86c66bb45a94186c97fbc309e55` — URI assertion correction after CI showed that `Uri.ToString()` renders an escaped space as a literal space; the test now inspects `AbsoluteUri`.
+
+The first verification run exposed one test assertion failure (the URI display representation), not a production compile error. A corrected-head CI run was queued at `5d4abb31c903c86c66bb45a94186c97fbc309e55`; its final Build/Test and package-verification outcomes must be recorded only after completion. The Sith branch-policy failure remains expected while 15 branches exist. The source-integration job is still subject to the separately tracked upstream FSM_REST/FSM_API namespace incompatibility.
+
+The remaining PR #21 delta is not accepted wholesale: semantic-address metadata, assembly-payload/materializer work, README rewrites, package/project changes, and workflow changes remain separate review items. In particular, optional semantic metadata must not silently become part of artifact identity, and the candidate host/workflow changes must not replace current fail-closed write authorization, body-size limits, or CORS allowlisting.
+
+No PR merge/close, release, NuGet publication, deployment, `master` change, force-push, or branch deletion was performed.
