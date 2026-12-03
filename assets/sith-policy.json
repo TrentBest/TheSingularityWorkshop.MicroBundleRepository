@@ -8,21 +8,16 @@
   "actual_branches": [
     "development",
     "docs/visual-readme",
-    "feat/workshop-rest-publisher",
-    "feature/aspnetcore-10-dependencies",
-    "feature/microbundle-publisher",
     "feature/ontology-address-mapping",
-    "feature/revision-identity-bindings",
     "fix/repository-boundary",
     "master",
     "release-prep/core-1.0.0",
     "release-prep/rest-1.0.0",
-    "work/microbundle-artifact-discovery",
-    "work/portable-artifact-identity-contract"
+    "work/microbundle-artifact-discovery"
   ],
-  "branch_count": 13,
+  "branch_count": 8,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-03T01:22:45Z",
-  "workflow_run": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47010980061",
-  "triggering_commit": "75fa0d1c134901ba171a030bdcc138830e0eef7f"
+  "evaluated_at": "2026-12-03T01:29:24Z",
+  "workflow_run": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47011850919",
+  "triggering_commit": "9d08ba24313779d4c9aff649127a0f0c43da8987"
 }
