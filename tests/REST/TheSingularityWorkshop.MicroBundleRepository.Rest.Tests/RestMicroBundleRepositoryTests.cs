@@ -60,6 +60,60 @@ public sealed class RestMicroBundleRepositoryTests
         Assert.Null(result);
     }
 
+
+    [Fact]
+    public async Task ListPageAsync_requests_identity_page_and_preserves_opaque_token()
+    {
+        const string token = "opaque+/= &next";
+        var hash = new string('a', 64);
+        var dto = new MicroBundleArtifactListPageDto(
+            new[] { new MicroBundleArtifactIdentityDto(42, "1.0.0", hash) },
+            "next-page-token");
+
+        var transport = new StubTransport(request =>
+        {
+            Assert.Equal("GET", request.Method);
+            Assert.Equal(
+                "https://repository.test/api/microbundles/identities?pageSize=25&continuationToken=opaque%2B%2F%3D%20%26next&bundleId=42&version=1.0.0",
+                request.Uri.ToString());
+            return new RestResponse(
+                200,
+                "OK",
+                new Dictionary<string, string>(),
+                JsonSerializer.Serialize(dto));
+        });
+
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.test"), transport);
+        var page = await repository.ListPageAsync(new MicroBundleArtifactListRequest(
+            pageSize: 25,
+            continuationToken: token,
+            bundleId: 42,
+            version: "1.0.0"));
+
+        var address = Assert.Single(page.Items);
+        Assert.Equal(42UL, address.BundleId);
+        Assert.Equal("1.0.0", address.Version);
+        Assert.Equal(hash, address.ContentHash);
+        Assert.Equal("next-page-token", page.ContinuationToken);
+    }
+
+    [Fact]
+    public async Task ListPageAsync_preserves_empty_page_with_continuation_token()
+    {
+        var dto = new MicroBundleArtifactListPageDto(
+            Array.Empty<MicroBundleArtifactIdentityDto>(),
+            "more-results");
+
+        var transport = new StubTransport(_ =>
+            new RestResponse(200, "OK", new Dictionary<string, string>(), JsonSerializer.Serialize(dto)));
+
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.test"), transport);
+        var page = await repository.ListPageAsync(new MicroBundleArtifactListRequest());
+
+        Assert.Empty(page.Items);
+        Assert.Equal("more-results", page.ContinuationToken);
+    }
+
     [Fact]
     public async Task PutAsync_sends_content_addressed_artifact()
     {
