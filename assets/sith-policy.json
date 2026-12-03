@@ -6,8 +6,6 @@
     "master"
   ],
   "actual_branches": [
-    "adp/rest-identity-workshop-auth",
-    "adp/revision-identity-reconcile",
     "development",
     "docs/visual-readme",
     "feat/workshop-rest-publisher",
@@ -22,9 +20,9 @@
     "work/microbundle-artifact-discovery",
     "work/portable-artifact-identity-contract"
   ],
-  "branch_count": 15,
+  "branch_count": 13,
   "status": "NON-COMPLIANT",
-  "evaluated_at": "2026-12-01T22:48:01Z",
-  "workflow_run": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/46763451351",
-  "triggering_commit": "1540fc83906be95f9347141b5043725f80eea481"
+  "evaluated_at": "2026-12-03T01:22:24Z",
+  "workflow_run": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47010964131",
+  "triggering_commit": "75fa0d1c134901ba171a030bdcc138830e0eef7f"
 }
