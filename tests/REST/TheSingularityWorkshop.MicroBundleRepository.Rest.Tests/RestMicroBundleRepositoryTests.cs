@@ -75,7 +75,7 @@ public sealed class RestMicroBundleRepositoryTests
             Assert.Equal("GET", request.Method);
             Assert.Equal(
                 "https://repository.test/api/microbundles/identities?pageSize=25&continuationToken=opaque%2B%2F%3D%20%26next&bundleId=42&version=1.0.0",
-                request.Uri.ToString());
+                request.Uri.AbsoluteUri);
             return new RestResponse(
                 200,
                 "OK",
