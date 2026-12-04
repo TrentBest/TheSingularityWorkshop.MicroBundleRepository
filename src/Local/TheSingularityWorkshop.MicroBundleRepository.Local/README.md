@@ -17,6 +17,7 @@ Choose the root directory explicitly. For example, this uses the current user's 
 
 ```csharp
 using System.Security.Cryptography;
+using System.Security.Cryptography;
 using TheSingularityWorkshop.MicroBundleRepository.Core;
 using TheSingularityWorkshop.MicroBundleRepository.Local;
 
@@ -85,6 +86,12 @@ var root = Path.Combine(
     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
     "TheSingularityWorkshop",
     "Experiences");
+
+var bytes = await File.ReadAllBytesAsync("experience.json");
+var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+var artifact = new ExperienceArtifact(
+    new ExperienceArtifactAddress(3010, "1.2.0", hash),
+    bytes);
 
 IExperienceRepository artifacts = new FileSystemExperienceRepository(root);
 IExperienceCatalog publications = new FileSystemExperienceCatalog(root);
