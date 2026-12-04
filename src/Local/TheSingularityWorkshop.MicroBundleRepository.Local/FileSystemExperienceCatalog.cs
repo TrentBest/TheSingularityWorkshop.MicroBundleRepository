@@ -50,7 +50,7 @@ public sealed class FileSystemExperienceCatalog : IExperienceCatalog
             path,
             FileMode.Open,
             FileAccess.Read,
-            FileShare.Read,
+            FileShare.Read | FileShare.Delete,
             bufferSize: 4096,
             options: FileOptions.Asynchronous | FileOptions.SequentialScan);
 
