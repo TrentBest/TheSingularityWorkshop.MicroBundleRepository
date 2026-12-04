@@ -57,8 +57,17 @@ public sealed class FileSystemExperienceCatalog : IExperienceCatalog
         var publication = await JsonSerializer.DeserializeAsync<ExperiencePublication>(
             stream, JsonOptions, cancellationToken);
 
-        if (publication is null || publication.ExperienceId != experienceId)
+        if (publication?.Address is null || publication.ExperienceId != experienceId)
             throw new InvalidDataException("The persisted Experience publication is invalid or does not match its catalog key.");
+
+        try
+        {
+            FileSystemExperienceRepository.ValidateAddress(publication.Address);
+        }
+        catch (ArgumentException exception)
+        {
+            throw new InvalidDataException("The persisted Experience publication contains an invalid artifact address.", exception);
+        }
 
         return publication;
     }
