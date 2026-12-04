@@ -131,8 +131,9 @@ public sealed class FileSystemExperienceRepository : IExperienceRepository
             address.Version is "." or ".." ||
             address.Version.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
             address.Version.Any(char.IsControl) ||
-            address.Version.Contains(Path.DirectorySeparatorChar) ||
-            address.Version.Contains(Path.AltDirectorySeparatorChar) ||
+            address.Version.Contains('/') ||
+            address.Version.Contains('\\\\') ||
+            address.Version.Contains(':') ||
             !string.Equals(Path.GetFileName(address.Version), address.Version, StringComparison.Ordinal))
         {
             throw new ArgumentException("Experience version must be a single safe path segment.", nameof(address));
