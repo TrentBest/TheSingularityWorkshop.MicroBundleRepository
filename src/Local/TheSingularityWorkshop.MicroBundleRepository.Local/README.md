@@ -65,3 +65,38 @@ Reads use a verified local cache hit when available and otherwise fetch from the
 - Azure remains an optional provider. The same `IMicroBundleRepository` contract can be used by code that selects the Azure adapter in a configured deployment.
 
 For the repository contract and related adapters, see the [Core README](../../Core/TheSingularityWorkshop.MicroBundleRepository.Core/README.md) and the [repository architecture](../../../docs/ARCHITECTURE.md).
+
+
+## Filesystem Experience artifact and publication providers
+
+The Local assembly also implements the existing Core Experience delivery contracts:
+
+- `FileSystemExperienceRepository` implements `IExperienceRepository`. Immutable artifact bytes are stored separately under `artifacts/{experienceId}/{version}/{sha256}.experience`.
+- `FileSystemExperienceCatalog` implements `IExperienceCatalog`. The mutable current-publication pointer is stored under `publications/{experienceId}.publication.json`.
+- Both providers use the existing `ExperienceArtifactAddress`, `ExperienceArtifact`, and `ExperiencePublication` types. No second Experience schema is introduced.
+
+Example:
+
+```csharp
+using TheSingularityWorkshop.MicroBundleRepository.Core;
+using TheSingularityWorkshop.MicroBundleRepository.Local;
+
+var root = Path.Combine(
+    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+    "TheSingularityWorkshop",
+    "Experiences");
+
+IExperienceRepository artifacts = new FileSystemExperienceRepository(root);
+IExperienceCatalog publications = new FileSystemExperienceCatalog(root);
+
+await artifacts.PutAsync(artifact);
+await publications.PublishAsync(new ExperiencePublication(artifact.Address));
+
+var current = await publications.GetPublishedAsync(artifact.Address.ExperienceId);
+```
+
+Artifact writes use a same-directory temporary file, flush file contents, and move into the immutable content-addressed path without overwrite. Concurrent writers for one address converge on the first complete file; existing bytes are read back and verified rather than replaced. Reads verify the SHA-256 through the Core `ExperienceArtifact` constructor.
+
+Publication updates are serialized between cooperating local processes by an exclusive lock file and committed by same-directory replacement. The catalog therefore provides durable last-writer-wins publication state and complete-document replacement on filesystems with atomic same-volume rename semantics. It does **not** provide compare-and-swap or conflict detection: `IExperienceCatalog` has no expected-current-value parameter. Unpublishing removes only the publication pointer and never deletes immutable artifact bytes.
+
+Path fragments are validated as single safe segments and normalized paths are checked to remain beneath the configured root. The configured root and its parent directories must be trusted against hostile concurrent filesystem mutation; these providers are local filesystem adapters, not a hardened sandbox against an actor able to replace directories with symlinks.
