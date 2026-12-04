@@ -130,6 +130,7 @@ public sealed class FileSystemExperienceRepository : IExperienceRepository
         if (string.IsNullOrWhiteSpace(address.Version) ||
             address.Version is "." or ".." ||
             address.Version.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
+            address.Version.Any(char.IsControl) ||
             address.Version.Contains(Path.DirectorySeparatorChar) ||
             address.Version.Contains(Path.AltDirectorySeparatorChar) ||
             !string.Equals(Path.GetFileName(address.Version), address.Version, StringComparison.Ordinal))
