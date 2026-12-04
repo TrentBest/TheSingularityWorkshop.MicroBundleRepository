@@ -64,6 +64,7 @@ public sealed class FileSystemExperienceProviderTests
     [Theory]
     [InlineData("../escape")]
     [InlineData("nested/version")]
+    [InlineData("..\\\\escape")]
     [InlineData("..")]
     public async Task Artifact_repository_rejects_unsafe_version_path_segments(string version)
     {
