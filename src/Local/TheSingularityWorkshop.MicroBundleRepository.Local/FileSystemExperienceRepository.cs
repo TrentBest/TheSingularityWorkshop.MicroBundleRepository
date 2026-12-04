@@ -122,7 +122,7 @@ public sealed class FileSystemExperienceRepository : IExperienceRepository
             throw new ArgumentException("The Experience artifact path must remain inside the configured root.");
     }
 
-    private static void ValidateAddress(ExperienceArtifactAddress address)
+    internal static void ValidateAddress(ExperienceArtifactAddress address)
     {
         if (address.ExperienceId == 0)
             throw new ArgumentOutOfRangeException(nameof(address), "Experience ID must be nonzero.");
