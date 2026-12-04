@@ -72,8 +72,8 @@ public sealed class FileSystemExperienceCatalog : IExperienceCatalog
         ValidateExperienceId(publication.ExperienceId);
         cancellationToken.ThrowIfCancellationRequested();
 
-        // Validate the complete address with the same path rules as the artifact store.
-        _ = new FileSystemExperienceRepository(_root).GetType();
+        // Reuse the artifact store's exact address validation before persisting a pointer.
+        FileSystemExperienceRepository.ValidateAddress(publication.Address);
         var publicationPath = GetPublicationPath(publication.ExperienceId);
         var temporaryPath = publicationPath + ".tmp-" + Guid.NewGuid().ToString("N");
 
