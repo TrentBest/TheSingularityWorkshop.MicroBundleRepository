@@ -57,7 +57,9 @@ The merged implementation includes durable filesystem/Azure bindings, additive R
 
 The portable Experience/Runtime manifest contract is ontology-string based, as clarified in [MicroBundleDomain issue #28](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/issues/28). The manifest carries canonical ontology + exact version (+ SHA-256 where required); it never carries a repository handle or platform-local runtime slot. Repository's binding maps a portable revision to a repository-private storage address only.
 
-The separate `TheSingularityWorkshop.MicroBundleRepository.FSM_COS` integration package currently accepts an explicit numeric runtime-ID -> MicroBundleArtifactAddress map and validates both `IMicroBundle.Id` and `MicroBundleDescriptor.Id` after materialization. It proves that runtime IDs and repository-local storage handles can differ, but it is not yet the target ontology-string-to-platform-slot resolver. The target platform-local ontology-to-slot mapping belongs to FSM_COS/platform cache, not Repository. FSM_COS must explicitly reconcile its assigned local slot with the numeric identity exposed by the existing Domain runtime object at the materialization boundary; no implicit equality or silent rewrite is allowed. The REST delivery package remains independent of Domain/FSM_COS.
+The separate `TheSingularityWorkshop.MicroBundleRepository.FSM_COS` integration package retains its numeric compatibility catalog and now has an additive source-integration portable path. With `WorkshopUseRepositorySources=true`, `RestPortableMicroBundleCatalog` resolves digest-pinned portable roots and transitive dependencies through the complete `IMicroBundleIdentityRepository.ResolveAsync(MicroBundleArtifactIdentity)` tuple, materializes `IPortableMicroBundle` without a preassigned Domain ID, allocates the platform-local ontology slot through `PlatformMicroBundleSlotIndex`, and records the explicit slot ↔ Domain-ID relationship in `PlatformMicroBundleDomainBindingSet`. It validates portable dependencies against the materialized Domain descriptor and runtime request projections—including exact versions and configuration bytes—before publishing the catalog generation. It exposes an explicit ontology-to-Domain-ID lookup for the current numeric `RuntimeManifest` compatibility surface.
+
+This first vertical slice deliberately rejects digestless references and never chooses from inventory ordering. Repository identity resolution verifies artifact bytes, and the current adapter fetches them again for materialization; duplicate download is a known optimization seam. Slot assignments are persisted individually, so an aborted staging attempt can leave unused stable slots reserved, but it cannot publish a partial catalog generation. The portable source path is conditional on the development Domain/FSM_COS source contracts and is not yet part of the released package surface. The REST delivery package remains independent of Domain/FSM_COS.
 
 ## Explicitly out of scope
 
@@ -82,7 +84,7 @@ Before treating the portable identity system as complete:
 4. Prove version/hash mismatches and corrupted artifacts are rejected.
 5. Prove mapping survives process restart and concurrent writers.
 6. Integrate portable identity resolution with the Domain and FSM_COS runtime identity contract.
-7. Test dependency closure from portable references through materialized runtime bundles.
+7. Exercise the source-integrated digest-pinned portable closure path, including transitive dependencies, slot/Domain-ID binding, projection parity, cancellation, and no partial catalog publication.
 8. Preserve compatibility for existing numeric manifests or provide an explicit migration.
 9. Keep package publication disabled until the owner separately authorizes release.
 
