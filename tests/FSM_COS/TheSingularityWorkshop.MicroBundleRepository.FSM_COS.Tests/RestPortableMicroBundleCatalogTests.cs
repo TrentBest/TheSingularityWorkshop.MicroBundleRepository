@@ -40,7 +40,7 @@ public sealed class RestPortableMicroBundleCatalogTests
         Assert.True(catalog.TryResolve(rootDomainId, root.Version, out var resolvedRoot));
         Assert.NotNull(resolvedRoot);
         Assert.Equal(hash, bindings.Bindings.Single(binding => binding.CanonicalOntology == root.Ontology).VerifiedSha256);
-        Assert.Equal(8, transport.RequestCount);
+        Assert.Equal(6, transport.RequestCount);
     }
 
     [Fact]
