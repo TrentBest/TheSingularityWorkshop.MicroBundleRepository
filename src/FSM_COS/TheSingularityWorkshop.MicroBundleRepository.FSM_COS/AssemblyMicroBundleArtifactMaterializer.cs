@@ -13,7 +13,9 @@ namespace TheSingularityWorkshop.MicroBundleRepository.FSM_COS;
 /// Loading the assembly executes its code in-process; callers must restrict this materializer
 /// to trusted publishers. Hash verification is integrity, not code safety or sandboxing.
 /// </remarks>
-public sealed class AssemblyMicroBundleArtifactMaterializer : IMicroBundleArtifactMaterializer
+public sealed class AssemblyMicroBundleArtifactMaterializer :
+    IMicroBundleArtifactMaterializer,
+    IPortableMicroBundleArtifactMaterializer
 {
     public IMicroBundle Materialize(MicroBundleArtifact artifact, ulong expectedRuntimeId)
     {
@@ -21,19 +23,7 @@ public sealed class AssemblyMicroBundleArtifactMaterializer : IMicroBundleArtifa
         if (expectedRuntimeId == 0)
             throw new ArgumentOutOfRangeException(nameof(expectedRuntimeId));
 
-        Assembly assembly;
-        try
-        {
-            assembly = Assembly.Load(artifact.Content.ToArray());
-        }
-        catch (BadImageFormatException exception)
-        {
-            throw new InvalidOperationException(
-                $"Artifact {artifact.Address} does not contain a valid managed .NET assembly.",
-                exception);
-        }
-
-        var candidates = GetLoadableTypes(assembly)
+        var candidates = GetLoadableTypes(LoadAssembly(artifact))
             .Where(type =>
                 type is { IsAbstract: false, IsInterface: false } &&
                 typeof(IMicroBundle).IsAssignableFrom(type) &&
@@ -53,6 +43,64 @@ public sealed class AssemblyMicroBundleArtifactMaterializer : IMicroBundleArtifa
             _ => throw new InvalidOperationException(
                 $"Assembly artifact {artifact.Address} contains multiple MicroBundles with runtime ID {expectedRuntimeId}.")
         };
+    }
+
+    /// <inheritdoc />
+    public IPortableMicroBundle Materialize(
+        MicroBundleArtifact artifact,
+        PortableMicroBundleReference expectedIdentity)
+    {
+        ArgumentNullException.ThrowIfNull(artifact);
+        if (!expectedIdentity.IsValid)
+            throw new ArgumentException("A valid portable MicroBundle identity is required.", nameof(expectedIdentity));
+
+        if (expectedIdentity.Sha256 is not null &&
+            !string.Equals(expectedIdentity.Sha256, artifact.Address.ContentHash, StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException(
+                $"Artifact {artifact.Address} does not match the SHA-256 pinned by portable identity '{expectedIdentity.Ontology}'.");
+        }
+
+        var candidates = GetLoadableTypes(LoadAssembly(artifact))
+            .Where(type =>
+                type is { IsAbstract: false, IsInterface: false } &&
+                typeof(IPortableMicroBundle).IsAssignableFrom(type) &&
+                type.GetConstructor(Type.EmptyTypes) is not null)
+            .Select(type => Activator.CreateInstance(type))
+            .OfType<IPortableMicroBundle>()
+            .Where(bundle =>
+                bundle.PortableIdentity.IsValid &&
+                string.Equals(bundle.PortableIdentity.Ontology, expectedIdentity.Ontology, StringComparison.Ordinal) &&
+                string.Equals(bundle.PortableIdentity.Version, expectedIdentity.Version, StringComparison.Ordinal) &&
+                (bundle.PortableIdentity.Sha256 is null ||
+                 string.Equals(bundle.PortableIdentity.Sha256, artifact.Address.ContentHash, StringComparison.Ordinal)) &&
+                bundle.Id != 0 &&
+                bundle.Descriptor.Id == bundle.Id &&
+                string.Equals(bundle.Descriptor.Version, expectedIdentity.Version, StringComparison.Ordinal))
+            .ToArray();
+
+        return candidates.Length switch
+        {
+            1 => candidates[0],
+            0 => throw new InvalidOperationException(
+                $"Assembly artifact {artifact.Address} does not contain exactly one public parameterless portable MicroBundle matching '{expectedIdentity.Ontology}' version '{expectedIdentity.Version}' and the verified artifact digest."),
+            _ => throw new InvalidOperationException(
+                $"Assembly artifact {artifact.Address} contains multiple portable MicroBundles matching '{expectedIdentity.Ontology}' version '{expectedIdentity.Version}'.")
+        };
+    }
+
+    private static Assembly LoadAssembly(MicroBundleArtifact artifact)
+    {
+        try
+        {
+            return Assembly.Load(artifact.Content.ToArray());
+        }
+        catch (BadImageFormatException exception)
+        {
+            throw new InvalidOperationException(
+                $"Artifact {artifact.Address} does not contain a valid managed .NET assembly.",
+                exception);
+        }
     }
 
     private static IEnumerable<Type> GetLoadableTypes(Assembly assembly)
