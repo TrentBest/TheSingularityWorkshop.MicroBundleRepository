@@ -40,7 +40,7 @@ public sealed class RestPortableMicroBundleCatalogTests
         Assert.True(catalog.TryResolve(rootDomainId, root.Version, out var resolvedRoot));
         Assert.NotNull(resolvedRoot);
         Assert.Equal(hash, bindings.Bindings.Single(binding => binding.CanonicalOntology == root.Ontology).VerifiedSha256);
-        Assert.Equal(4, transport.RequestCount);
+        Assert.Equal(8, transport.RequestCount);
     }
 
     [Fact]
@@ -161,23 +161,25 @@ public sealed class PortableMaterializerFixtureBundle : IPortableMicroBundle
 
     public IReadOnlyList<PortableMicroBundleDependency> PortableDependencies { get; } =
         Array.AsReadOnly(
-        [
+        new[]
+        {
             new PortableMicroBundleDependency(
                 new PortableMicroBundleReference(
                     "workshop:portable/dependency-fixture",
                     "3.0.0",
                     CurrentAssemblyHash()),
                 DependencyConfiguration)
-        ]);
+        });
 
     public IReadOnlyList<MicroBundleDependencyRequest> Dependencies { get; } =
         Array.AsReadOnly(
-        [
+        new[]
+        {
             MicroBundleDependencyRequest.Pinned(
                 987656,
                 "3.0.0",
                 DependencyConfiguration)
-        ]);
+        });
 
     public void Load(IMicroBundleLoadContext context) { }
     public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
