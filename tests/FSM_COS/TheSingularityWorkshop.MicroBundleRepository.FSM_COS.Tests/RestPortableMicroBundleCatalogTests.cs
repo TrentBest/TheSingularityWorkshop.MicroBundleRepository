@@ -1,4 +1,5 @@
 #if WORKSHOP_USE_REPOSITORY_SOURCES
+using System.Security.Cryptography;
 using System.Text.Json;
 using TheSingularityWorkshop.FSM_COS;
 using TheSingularityWorkshop.FSM_REST;
