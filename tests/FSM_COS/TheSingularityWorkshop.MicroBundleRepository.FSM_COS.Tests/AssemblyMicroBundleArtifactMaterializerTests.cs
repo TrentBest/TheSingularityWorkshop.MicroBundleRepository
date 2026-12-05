@@ -22,6 +22,7 @@ public sealed class AssemblyMicroBundleArtifactMaterializerTests
         Assert.Equal(987654UL, bundle.Descriptor.Id);
     }
 
+#if WORKSHOP_USE_REPOSITORY_SOURCES
     [Fact]
     public void Materialize_portable_discovers_domain_id_without_a_preassigned_numeric_id()
     {
@@ -69,6 +70,23 @@ public sealed class AssemblyMicroBundleArtifactMaterializerTests
     }
 
     [Fact]
+    public void Materialize_portable_rejects_artifact_address_version_mismatch()
+    {
+        var assemblyPath = typeof(AssemblyMicroBundleArtifactMaterializerTests).Assembly.Location;
+        var bytes = File.ReadAllBytes(assemblyPath);
+        var artifact = new MicroBundleArtifact(
+            new MicroBundleArtifactAddress(700, "1.0.0", Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant()),
+            bytes);
+        var expected = new PortableMicroBundleReference("workshop:portable/materializer-fixture", "2.1.0");
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => new AssemblyMicroBundleArtifactMaterializer().Materialize(artifact, expected));
+
+        Assert.Contains("does not match exact portable version", error.Message);
+    }
+#endif
+
+    [Fact]
     public void Materialize_rejects_an_expected_runtime_id_not_present_in_the_assembly()
     {
         var assemblyPath = typeof(AssemblyMicroBundleArtifactMaterializerTests).Assembly.Location;
@@ -110,6 +128,7 @@ public sealed class MaterializerFixtureBundle : IMicroBundle
     public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
 }
 
+#if WORKSHOP_USE_REPOSITORY_SOURCES
 public sealed class PortableMaterializerFixtureBundle : IPortableMicroBundle
 {
     public MicroBundleDescriptor Descriptor { get; } = new(987655, "2.1.0");
@@ -125,3 +144,4 @@ public sealed class PortableMaterializerFixtureBundle : IPortableMicroBundle
 
     public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
 }
+#endif
