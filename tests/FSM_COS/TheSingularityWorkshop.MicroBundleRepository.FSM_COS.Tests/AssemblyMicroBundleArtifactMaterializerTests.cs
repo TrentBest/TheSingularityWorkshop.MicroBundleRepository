@@ -28,7 +28,7 @@ public sealed class AssemblyMicroBundleArtifactMaterializerTests
     {
         var assemblyPath = typeof(AssemblyMicroBundleArtifactMaterializerTests).Assembly.Location;
         var bytes = File.ReadAllBytes(assemblyPath);
-        var artifact = new MicroBundleArtifact(Address(700, bytes), bytes);
+        var artifact = new MicroBundleArtifact(Address(700, bytes, "2.1.0"), bytes);
         var expected = new PortableMicroBundleReference("workshop:portable/materializer-fixture", "2.1.0");
 
         var bundle = new AssemblyMicroBundleArtifactMaterializer().Materialize(artifact, expected);
@@ -43,7 +43,7 @@ public sealed class AssemblyMicroBundleArtifactMaterializerTests
     {
         var assemblyPath = typeof(AssemblyMicroBundleArtifactMaterializerTests).Assembly.Location;
         var bytes = File.ReadAllBytes(assemblyPath);
-        var artifact = new MicroBundleArtifact(Address(700, bytes), bytes);
+        var artifact = new MicroBundleArtifact(Address(700, bytes, "2.1.0"), bytes);
         var expected = new PortableMicroBundleReference("workshop:portable/not-the-fixture", "2.1.0");
 
         var error = Assert.Throws<InvalidOperationException>(
@@ -57,7 +57,7 @@ public sealed class AssemblyMicroBundleArtifactMaterializerTests
     {
         var assemblyPath = typeof(AssemblyMicroBundleArtifactMaterializerTests).Assembly.Location;
         var bytes = File.ReadAllBytes(assemblyPath);
-        var artifact = new MicroBundleArtifact(Address(700, bytes), bytes);
+        var artifact = new MicroBundleArtifact(Address(700, bytes, "2.1.0"), bytes);
         var expected = new PortableMicroBundleReference(
             "workshop:portable/materializer-fixture",
             "2.1.0",
@@ -112,8 +112,8 @@ public sealed class AssemblyMicroBundleArtifactMaterializerTests
         Assert.IsType<BadImageFormatException>(error.InnerException);
     }
 
-    private static MicroBundleArtifactAddress Address(ulong storageId, byte[] bytes) =>
-        new(storageId, "1.0.0", Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant());
+    private static MicroBundleArtifactAddress Address(ulong storageId, byte[] bytes, string version = "1.0.0") =>
+        new(storageId, version, Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant());
 }
 
 public sealed class MaterializerFixtureBundle : IMicroBundle
