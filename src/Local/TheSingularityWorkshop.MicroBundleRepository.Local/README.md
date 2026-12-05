@@ -17,7 +17,6 @@ Choose the root directory explicitly. For example, this uses the current user's 
 
 ```csharp
 using System.Security.Cryptography;
-using System.Security.Cryptography;
 using TheSingularityWorkshop.MicroBundleRepository.Core;
 using TheSingularityWorkshop.MicroBundleRepository.Local;
 
@@ -67,7 +66,6 @@ Reads use a verified local cache hit when available and otherwise fetch from the
 
 For the repository contract and related adapters, see the [Core README](../../Core/TheSingularityWorkshop.MicroBundleRepository.Core/README.md) and the [repository architecture](../../../docs/ARCHITECTURE.md).
 
-
 ## Filesystem Experience artifact and publication providers
 
 The Local assembly also implements the existing Core Experience delivery contracts:
@@ -79,6 +77,7 @@ The Local assembly also implements the existing Core Experience delivery contrac
 Example:
 
 ```csharp
+using System.Security.Cryptography;
 using TheSingularityWorkshop.MicroBundleRepository.Core;
 using TheSingularityWorkshop.MicroBundleRepository.Local;
 
