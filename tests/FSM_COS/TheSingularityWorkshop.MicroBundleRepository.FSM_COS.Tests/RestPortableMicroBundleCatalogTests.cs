@@ -1,0 +1,206 @@
+#if WORKSHOP_USE_REPOSITORY_SOURCES
+using System.Security.Cryptography;
+using System.Text.Json;
+using TheSingularityWorkshop.FSM_COS;
+using TheSingularityWorkshop.FSM_REST;
+using TheSingularityWorkshop.MicroBundleDomain;
+using TheSingularityWorkshop.MicroBundleRepository.Core;
+using TheSingularityWorkshop.MicroBundleRepository.FSM_COS;
+using TheSingularityWorkshop.MicroBundleRepository.Rest;
+using Xunit;
+
+namespace TheSingularityWorkshop.MicroBundleRepository.FSM_COS.Tests;
+
+public sealed class RestPortableMicroBundleCatalogTests
+{
+    [Fact]
+    public async Task PreloadClosureAsync_resolves_transitive_portable_identity_and_publishes_explicit_bindings()
+    {
+        var bytes = File.ReadAllBytes(typeof(RestPortableMicroBundleCatalogTests).Assembly.Location);
+        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var transport = new ArtifactTransport(bytes, hash);
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var catalog = new RestPortableMicroBundleCatalog(
+            repository,
+            new AssemblyMicroBundleArtifactMaterializer(),
+            new PlatformMicroBundleSlotIndex(new InMemorySlotStore()));
+
+        var root = new PortableMicroBundleReference(
+            "workshop:portable/materializer-fixture",
+            "2.1.0",
+            hash);
+
+        var bindings = await catalog.PreloadClosureAsync([root]);
+
+        Assert.Equal(2, bindings.Bindings.Count);
+        Assert.True(catalog.TryResolveDomainId(root.Ontology, out var rootDomainId));
+        Assert.Equal(987655UL, rootDomainId);
+        Assert.True(catalog.TryResolveDomainId("workshop:portable/dependency-fixture", out var dependencyDomainId));
+        Assert.Equal(987656UL, dependencyDomainId);
+        Assert.True(catalog.TryResolve(rootDomainId, root.Version, out var resolvedRoot));
+        Assert.NotNull(resolvedRoot);
+        Assert.Equal(hash, bindings.Bindings.Single(binding => binding.CanonicalOntology == root.Ontology).VerifiedSha256);
+        Assert.Equal(4, transport.RequestCount);
+    }
+
+    [Fact]
+    public async Task PreloadClosureAsync_rejects_digestless_root_before_repository_access()
+    {
+        var transport = new ArtifactTransport([], string.Empty);
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var catalog = new RestPortableMicroBundleCatalog(
+            repository,
+            new AssemblyMicroBundleArtifactMaterializer(),
+            new PlatformMicroBundleSlotIndex(new InMemorySlotStore()));
+        var root = new PortableMicroBundleReference("workshop:portable/materializer-fixture", "2.1.0");
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => catalog.PreloadClosureAsync([root]));
+
+        Assert.Contains("has no SHA-256 pin", error.Message);
+        Assert.Equal(0, transport.RequestCount);
+        Assert.Null(catalog.Bindings);
+    }
+
+    private sealed class ArtifactTransport(byte[] bytes, string hash) : IRestTransport
+    {
+        public int RequestCount { get; private set; }
+
+        public Task<RestResponse> SendAsync(RestRequest request, CancellationToken cancellationToken = default)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            RequestCount++;
+
+            if (request.Uri.AbsolutePath.EndsWith("/api/microbundles/identity", StringComparison.Ordinal))
+            {
+                var query = ParseQuery(request.Uri.Query);
+                var ontology = query["ontology"];
+                var version = query["version"];
+                var storageId = ontology == "workshop:portable/materializer-fixture" ? 700UL : 701UL;
+                return Task.FromResult(Ok(JsonSerializer.Serialize(new
+                {
+                    ontology,
+                    version,
+                    contentHash = hash,
+                    bundleId = storageId
+                })));
+            }
+
+            if (request.Uri.AbsolutePath.Contains("/api/microbundles/", StringComparison.Ordinal))
+            {
+                var segments = request.Uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                var storageId = ulong.Parse(segments[^3], System.Globalization.CultureInfo.InvariantCulture);
+                var version = Uri.UnescapeDataString(segments[^2]);
+                return Task.FromResult(Ok(JsonSerializer.Serialize(new
+                {
+                    bundleId = storageId,
+                    version,
+                    contentHash = hash,
+                    contentBase64 = Convert.ToBase64String(bytes)
+                })));
+            }
+
+            return Task.FromResult(new RestResponse(
+                404,
+                "Not Found",
+                new Dictionary<string, string>(),
+                string.Empty));
+        }
+
+        private static Dictionary<string, string> ParseQuery(string query) =>
+            query.TrimStart('?')
+                .Split('&', StringSplitOptions.RemoveEmptyEntries)
+                .Select(part => part.Split('=', 2))
+                .ToDictionary(
+                    pair => Uri.UnescapeDataString(pair[0]),
+                    pair => Uri.UnescapeDataString(pair.Length > 1 ? pair[1] : string.Empty),
+                    StringComparer.Ordinal);
+
+        private static RestResponse Ok(string body) =>
+            new(200, "OK", new Dictionary<string, string>(), body);
+    }
+
+    private sealed class InMemorySlotStore : IPlatformMicroBundleSlotStore
+    {
+        private PlatformMicroBundleSlotSnapshot _snapshot =
+            new(0, new Dictionary<string, PlatformMicroBundleSlot>(StringComparer.Ordinal));
+
+        public PlatformMicroBundleSlotSnapshot Read() => _snapshot;
+
+        public bool TryWrite(
+            long expectedRevision,
+            PlatformMicroBundleSlotSnapshot replacement,
+            out PlatformMicroBundleSlotSnapshot current)
+        {
+            if (_snapshot.Revision != expectedRevision)
+            {
+                current = _snapshot;
+                return false;
+            }
+
+            _snapshot = replacement;
+            current = _snapshot;
+            return true;
+        }
+    }
+}
+
+public sealed class PortableMaterializerFixtureBundle : IPortableMicroBundle
+{
+    private static readonly byte[] DependencyConfiguration = [4, 8, 15, 16, 23, 42];
+
+    public MicroBundleDescriptor Descriptor { get; } = new(
+        987655,
+        "2.1.0",
+        [MicroBundleDependency.Pinned(987656, "3.0.0")]);
+
+    public ulong Id => Descriptor.Id;
+
+    public PortableMicroBundleReference PortableIdentity { get; } =
+        new("workshop:portable/materializer-fixture", "2.1.0");
+
+    public IReadOnlyList<PortableMicroBundleDependency> PortableDependencies { get; } =
+        Array.AsReadOnly(
+        [
+            new PortableMicroBundleDependency(
+                new PortableMicroBundleReference(
+                    "workshop:portable/dependency-fixture",
+                    "3.0.0",
+                    CurrentAssemblyHash()),
+                DependencyConfiguration)
+        ]);
+
+    public IReadOnlyList<MicroBundleDependencyRequest> Dependencies { get; } =
+        Array.AsReadOnly(
+        [
+            MicroBundleDependencyRequest.Pinned(
+                987656,
+                "3.0.0",
+                DependencyConfiguration)
+        ]);
+
+    public void Load(IMicroBundleLoadContext context) { }
+    public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
+
+    private static string CurrentAssemblyHash()
+    {
+        var bytes = File.ReadAllBytes(typeof(PortableMaterializerFixtureBundle).Assembly.Location);
+        return Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+    }
+}
+
+public sealed class PortableMaterializerDependencyFixtureBundle : IPortableMicroBundle
+{
+    public MicroBundleDescriptor Descriptor { get; } = new(987656, "3.0.0");
+    public ulong Id => Descriptor.Id;
+    public PortableMicroBundleReference PortableIdentity { get; } =
+        new("workshop:portable/dependency-fixture", "3.0.0");
+    public IReadOnlyList<PortableMicroBundleDependency> PortableDependencies { get; } =
+        Array.Empty<PortableMicroBundleDependency>();
+    public IReadOnlyList<MicroBundleDependencyRequest> Dependencies { get; } =
+        Array.Empty<MicroBundleDependencyRequest>();
+
+    public void Load(IMicroBundleLoadContext context) { }
+    public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
+}
+#endif
