@@ -113,6 +113,16 @@ public sealed class RestPortableMicroBundleCatalog : IMicroBundleCatalog
             var portable = _materializer.Materialize(artifact, reference);
             ArgumentNullException.ThrowIfNull(portable);
 
+            // Materializers are an extension boundary: independently verify that the object
+            // they return actually declares the portable identity that was resolved.
+            var materializedIdentity = portable.PortableIdentity;
+            if (!string.Equals(materializedIdentity.Ontology, reference.Ontology, StringComparison.Ordinal) ||
+                !string.Equals(materializedIdentity.Version, reference.Version, StringComparison.Ordinal) ||
+                (materializedIdentity.Sha256 is not null &&
+                 !string.Equals(materializedIdentity.Sha256, artifact.Address.ContentHash, StringComparison.Ordinal)))
+                throw new InvalidOperationException(
+                    $"Materialized bundle identity does not match portable reference '{reference.Ontology}'.");
+
             if (portable.Id == 0 || portable.Descriptor.Id != portable.Id ||
                 !string.Equals(portable.Descriptor.Version, reference.Version, StringComparison.Ordinal))
                 throw new InvalidOperationException(
