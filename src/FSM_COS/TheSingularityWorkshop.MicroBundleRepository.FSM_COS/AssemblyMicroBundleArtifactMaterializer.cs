@@ -14,8 +14,10 @@ namespace TheSingularityWorkshop.MicroBundleRepository.FSM_COS;
 /// to trusted publishers. Hash verification is integrity, not code safety or sandboxing.
 /// </remarks>
 public sealed class AssemblyMicroBundleArtifactMaterializer :
-    IMicroBundleArtifactMaterializer,
-    IPortableMicroBundleArtifactMaterializer
+    IMicroBundleArtifactMaterializer
+#if WORKSHOP_USE_REPOSITORY_SOURCES
+    , IPortableMicroBundleArtifactMaterializer
+#endif
 {
     public IMicroBundle Materialize(MicroBundleArtifact artifact, ulong expectedRuntimeId)
     {
@@ -45,6 +47,7 @@ public sealed class AssemblyMicroBundleArtifactMaterializer :
         };
     }
 
+#if WORKSHOP_USE_REPOSITORY_SOURCES
     /// <inheritdoc />
     public IPortableMicroBundle Materialize(
         MicroBundleArtifact artifact,
@@ -53,6 +56,10 @@ public sealed class AssemblyMicroBundleArtifactMaterializer :
         ArgumentNullException.ThrowIfNull(artifact);
         if (!expectedIdentity.IsValid)
             throw new ArgumentException("A valid portable MicroBundle identity is required.", nameof(expectedIdentity));
+
+        if (!string.Equals(artifact.Address.Version, expectedIdentity.Version, StringComparison.Ordinal))
+            throw new InvalidOperationException(
+                $"Artifact {artifact.Address} does not match exact portable version '{expectedIdentity.Version}'.");
 
         if (expectedIdentity.Sha256 is not null &&
             !string.Equals(expectedIdentity.Sha256, artifact.Address.ContentHash, StringComparison.Ordinal))
@@ -88,6 +95,7 @@ public sealed class AssemblyMicroBundleArtifactMaterializer :
                 $"Assembly artifact {artifact.Address} contains multiple portable MicroBundles matching '{expectedIdentity.Ontology}' version '{expectedIdentity.Version}'.")
         };
     }
+#endif
 
     private static Assembly LoadAssembly(MicroBundleArtifact artifact)
     {
