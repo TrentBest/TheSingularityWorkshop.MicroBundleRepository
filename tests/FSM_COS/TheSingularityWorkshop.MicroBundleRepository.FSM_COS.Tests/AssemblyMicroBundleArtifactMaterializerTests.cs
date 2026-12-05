@@ -128,3 +128,21 @@ public sealed class MaterializerFixtureBundle : IMicroBundle
     public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
 }
 
+
+#if WORKSHOP_USE_REPOSITORY_SOURCES
+public sealed class PortableMaterializerFixtureBundle : IPortableMicroBundle
+{
+    public MicroBundleDescriptor Descriptor { get; } = new(987655, "2.1.0");
+    public ulong Id => Descriptor.Id;
+    public PortableMicroBundleReference PortableIdentity { get; } =
+        new("workshop:portable/materializer-fixture", "2.1.0");
+    public IReadOnlyList<PortableMicroBundleDependency> PortableDependencies { get; } =
+        Array.Empty<PortableMicroBundleDependency>();
+    public IReadOnlyList<MicroBundleDependencyRequest> Dependencies { get; } =
+        Array.Empty<MicroBundleDependencyRequest>();
+
+    public void Load(IMicroBundleLoadContext context) { }
+
+    public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
+}
+#endif
