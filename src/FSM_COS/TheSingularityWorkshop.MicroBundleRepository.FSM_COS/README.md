@@ -4,14 +4,14 @@ FSM_COS integration adapters for artifacts delivered by MicroBundleRepository.
 
 This package is deliberately separate from the Core, storage, and REST delivery packages. It owns the composition-facing bridge:
 
-- maps an explicit **runtime MicroBundle ID** to a **repository-local artifact address**;
+- maps an explicit **runtime MicroBundle ID** to a **repository-local artifact address** on the legacy numeric path;
 - retrieves and verifies artifact bytes through the REST repository client;
 - materializes the expected runtime MicroBundle;
 - preloads the exact-version dependency closure before synchronous FSM_COS catalog access.
 
 ## Identity boundary
 
-The adapter accepts an explicit mapping:
+The legacy adapter accepts an explicit mapping:
 
 ```text
 runtime/domain ID -> MicroBundleArtifactAddress(repository-local storage ID, version, SHA-256)
@@ -21,14 +21,37 @@ The key and the address's `BundleId` are intentionally independent. The adapter 
 
 The source of the runtime-to-portable mapping remains owned by the Domain/host integration contract. See [MicroBundleDomain issue #28](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/issues/28).
 
+## Portable source-integration path
+
+When the ecosystem is built with `WorkshopUseRepositorySources=true`, the additive `RestPortableMicroBundleCatalog` path is available:
+
+1. A root is supplied as canonical ontology + exact version + SHA-256.
+2. The catalog resolves that complete tuple through `IMicroBundleIdentityRepository`; it does not enumerate inventory or choose an arbitrary revision.
+3. Repository verifies the artifact bytes. The catalog retrieves the verified artifact bytes for materialization.
+4. `IPortableMicroBundleArtifactMaterializer` discovers the bundle's Domain-owned numeric ID from the materialized `IPortableMicroBundle`; no numeric ID is supplied in advance.
+5. FSM_COS independently allocates a stable platform-local ontology slot.
+6. The catalog records the explicit slot ↔ Domain ID binding, validates portable dependencies against both Domain numeric dependency projections (including exact version and configuration bytes), then publishes the staged catalog generation.
+
+The portable catalog exposes `TryResolveDomainId(ontology, out domainId)` so a host can build the current numeric `RuntimeManifest` without putting platform slots or Repository handles into that manifest. It implements the existing `IMicroBundleCatalog` after preload, preserving the current FSM_COS composition API.
+
+**Fail-closed boundary:** this first slice requires SHA-256 on every root and transitive dependency. Digestless resolution is intentionally rejected; there is no inventory-order fallback. Conflicting revisions for one ontology, missing artifacts, identity/version/hash mismatches, duplicate Domain IDs, unbound dependencies, and dependency-projection mismatches abort before the staged catalog is published.
+
+The portable interface and catalog are source-integration-only for now because the released Domain/FSM_COS package surface does not yet contain the required development contracts. This does not change the existing package-consumer path or authorize a NuGet release.
+
+Slot assignments are durable platform-local identities. If staging fails after some assignments have been persisted, those unused assignments may remain reserved; no partially materialized catalog generation is published or activated. A future batch slot transaction can tighten this persistence boundary.
+
+The REST identity resolver currently verifies artifact bytes while resolving the identity, and the catalog then fetches the bytes for materialization. That means the current first slice can download each artifact twice. This is an optimization seam, not a correctness shortcut: byte verification remains mandatory.
+
 ## Assembly materialization
 
-`AssemblyMicroBundleArtifactMaterializer` is a starter implementation for artifacts whose content is a managed .NET assembly. Other artifact formats can provide another `IMicroBundleArtifactMaterializer`.
+`AssemblyMicroBundleArtifactMaterializer` is a starter implementation for artifacts whose content is a managed .NET assembly. Other artifact formats can provide another materializer.
 
 Assembly loading uses the default .NET load context in this initial adapter. **Materialization executes bundle code in-process with the host's privileges. Only materialize artifacts from trusted publishers; SHA-256 proves byte integrity, not code safety or publisher identity, and the Workshop publisher key is not a sandbox.** Unloadable per-Experience isolation and dependency resolver policy remain separate lifecycle work.
 
 ## Usage
 
-Construct a `RestMicroBundleCatalog` with a REST repository client, an explicit runtime-ID-to-repository-address map, and a materializer. Call `PreloadClosureAsync` before handing the catalog to synchronous FSM_COS composition.
+For the legacy numeric path, construct a `RestMicroBundleCatalog` with a REST repository client, an explicit runtime-ID-to-repository-address map, and a materializer. Call `PreloadClosureAsync` before handing the catalog to synchronous FSM_COS composition.
+
+For the portable source-integration path, construct a `RestPortableMicroBundleCatalog` with a REST repository client, portable materializer, and persistent `PlatformMicroBundleSlotIndex`. Call `PreloadClosureAsync` with digest-pinned portable roots, obtain its `Bindings`, and pass the catalog plus binding set to FSM_COS composition.
 
 This package does not own artifact storage, publisher authorization, semantic identity allocation, or Experience publication policy.
