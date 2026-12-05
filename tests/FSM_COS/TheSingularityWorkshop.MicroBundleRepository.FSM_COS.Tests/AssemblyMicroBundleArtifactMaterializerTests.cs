@@ -128,4 +128,3 @@ public sealed class MaterializerFixtureBundle : IMicroBundle
     public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
 }
 
-#endif
