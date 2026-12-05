@@ -44,6 +44,30 @@ public sealed class RestPortableMicroBundleCatalogTests
     }
 
     [Fact]
+    public async Task PreloadClosureAsync_rejects_materializer_returning_a_different_portable_identity()
+    {
+        var bytes = new byte[] { 1, 2, 3, 4 };
+        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var transport = new ArtifactTransport(bytes, hash);
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var catalog = new RestPortableMicroBundleCatalog(
+            repository,
+            new FixedPortableMaterializer(hash, returnMismatchedIdentity: true),
+            new PlatformMicroBundleSlotIndex(new InMemorySlotStore()));
+        var root = new PortableMicroBundleReference(
+            "workshop:portable/materializer-fixture",
+            "2.1.0",
+            hash);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => catalog.PreloadClosureAsync([root]));
+
+        Assert.Contains("Materialized bundle identity does not match", error.Message);
+        Assert.Null(catalog.Bindings);
+        Assert.False(catalog.TryResolveDomainId(root.Ontology, out _));
+    }
+
+    [Fact]
     public async Task PreloadClosureAsync_rejects_digestless_root_before_repository_access()
     {
         var transport = new ArtifactTransport([], string.Empty);
@@ -62,7 +86,7 @@ public sealed class RestPortableMicroBundleCatalogTests
         Assert.Null(catalog.Bindings);
     }
 
-    private sealed class FixedPortableMaterializer(string hash) : IPortableMicroBundleArtifactMaterializer
+    private sealed class FixedPortableMaterializer(string hash, bool returnMismatchedIdentity = false) : IPortableMicroBundleArtifactMaterializer
     {
         public IPortableMicroBundle Materialize(
             MicroBundleArtifact artifact,
@@ -73,14 +97,14 @@ public sealed class RestPortableMicroBundleCatalogTests
 
             return expectedIdentity.Ontology switch
             {
-                "workshop:portable/materializer-fixture" => new CatalogRootBundle(hash),
+                "workshop:portable/materializer-fixture" => new CatalogRootBundle(hash, returnMismatchedIdentity),
                 "workshop:portable/dependency-fixture" => new CatalogDependencyBundle(),
                 _ => throw new InvalidOperationException("Unknown test portable identity.")
             };
         }
     }
 
-    private sealed class CatalogRootBundle(string hash) : IPortableMicroBundle
+    private sealed class CatalogRootBundle(string hash, bool returnMismatchedIdentity = false) : IPortableMicroBundle
     {
         private static readonly byte[] Configuration = [4, 8, 15, 16, 23, 42];
 
@@ -90,7 +114,7 @@ public sealed class RestPortableMicroBundleCatalogTests
             [MicroBundleDependency.Pinned(987656, "3.0.0")]);
         public ulong Id => Descriptor.Id;
         public PortableMicroBundleReference PortableIdentity { get; } =
-            new("workshop:portable/materializer-fixture", "2.1.0");
+            new(returnMismatchedIdentity ? "workshop:portable/wrong-fixture" : "workshop:portable/materializer-fixture", "2.1.0");
         public IReadOnlyList<PortableMicroBundleDependency> PortableDependencies { get; } =
             Array.AsReadOnly(new[]
             {
