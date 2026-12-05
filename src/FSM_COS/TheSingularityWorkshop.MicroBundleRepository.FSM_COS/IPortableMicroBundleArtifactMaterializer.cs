@@ -1,3 +1,4 @@
+#if WORKSHOP_USE_REPOSITORY_SOURCES
 using TheSingularityWorkshop.MicroBundleDomain;
 using TheSingularityWorkshop.MicroBundleRepository.Core;
 
@@ -22,3 +23,4 @@ public interface IPortableMicroBundleArtifactMaterializer
         MicroBundleArtifact artifact,
         PortableMicroBundleReference expectedIdentity);
 }
+#endif
