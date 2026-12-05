@@ -23,6 +23,52 @@ public sealed class AssemblyMicroBundleArtifactMaterializerTests
     }
 
     [Fact]
+    public void Materialize_portable_discovers_domain_id_without_a_preassigned_numeric_id()
+    {
+        var assemblyPath = typeof(AssemblyMicroBundleArtifactMaterializerTests).Assembly.Location;
+        var bytes = File.ReadAllBytes(assemblyPath);
+        var artifact = new MicroBundleArtifact(Address(700, bytes), bytes);
+        var expected = new PortableMicroBundleReference("workshop:portable/materializer-fixture", "2.1.0");
+
+        var bundle = new AssemblyMicroBundleArtifactMaterializer().Materialize(artifact, expected);
+
+        Assert.Equal(987655UL, bundle.Id);
+        Assert.Equal(expected.Ontology, bundle.PortableIdentity.Ontology);
+        Assert.Equal(expected.Version, bundle.Descriptor.Version);
+    }
+
+    [Fact]
+    public void Materialize_portable_rejects_a_different_ontology_or_version()
+    {
+        var assemblyPath = typeof(AssemblyMicroBundleArtifactMaterializerTests).Assembly.Location;
+        var bytes = File.ReadAllBytes(assemblyPath);
+        var artifact = new MicroBundleArtifact(Address(700, bytes), bytes);
+        var expected = new PortableMicroBundleReference("workshop:portable/not-the-fixture", "2.1.0");
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => new AssemblyMicroBundleArtifactMaterializer().Materialize(artifact, expected));
+
+        Assert.Contains("does not contain exactly one", error.Message);
+    }
+
+    [Fact]
+    public void Materialize_portable_rejects_a_digest_pin_that_differs_from_verified_bytes()
+    {
+        var assemblyPath = typeof(AssemblyMicroBundleArtifactMaterializerTests).Assembly.Location;
+        var bytes = File.ReadAllBytes(assemblyPath);
+        var artifact = new MicroBundleArtifact(Address(700, bytes), bytes);
+        var expected = new PortableMicroBundleReference(
+            "workshop:portable/materializer-fixture",
+            "2.1.0",
+            new string('a', 64));
+
+        var error = Assert.Throws<InvalidOperationException>(
+            () => new AssemblyMicroBundleArtifactMaterializer().Materialize(artifact, expected));
+
+        Assert.Contains("does not match the SHA-256 pinned", error.Message);
+    }
+
+    [Fact]
     public void Materialize_rejects_an_expected_runtime_id_not_present_in_the_assembly()
     {
         var assemblyPath = typeof(AssemblyMicroBundleArtifactMaterializerTests).Assembly.Location;
@@ -56,6 +102,22 @@ public sealed class MaterializerFixtureBundle : IMicroBundle
 {
     public MicroBundleDescriptor Descriptor { get; } = new(987654, "1.0.0");
     public ulong Id => Descriptor.Id;
+    public IReadOnlyList<MicroBundleDependencyRequest> Dependencies { get; } =
+        Array.Empty<MicroBundleDependencyRequest>();
+
+    public void Load(IMicroBundleLoadContext context) { }
+
+    public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
+}
+
+public sealed class PortableMaterializerFixtureBundle : IPortableMicroBundle
+{
+    public MicroBundleDescriptor Descriptor { get; } = new(987655, "2.1.0");
+    public ulong Id => Descriptor.Id;
+    public PortableMicroBundleReference PortableIdentity { get; } =
+        new("workshop:portable/materializer-fixture", "2.1.0");
+    public IReadOnlyList<PortableMicroBundleDependency> PortableDependencies { get; } =
+        Array.Empty<PortableMicroBundleDependency>();
     public IReadOnlyList<MicroBundleDependencyRequest> Dependencies { get; } =
         Array.Empty<MicroBundleDependencyRequest>();
 
