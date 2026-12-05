@@ -110,14 +110,11 @@ public sealed class RestPortableMicroBundleCatalog : IMicroBundleCatalog
                 throw new InvalidOperationException(
                     $"The downloaded Repository artifact does not match portable reference '{reference.Ontology}'.");
 
-            var bundle = _materializer.Materialize(artifact, reference);
-            ArgumentNullException.ThrowIfNull(bundle);
-            if (bundle is not IPortableMicroBundle portable)
-                throw new InvalidOperationException(
-                    $"Materialized artifact '{reference.Ontology}' does not implement IPortableMicroBundle.");
+            var portable = _materializer.Materialize(artifact, reference);
+            ArgumentNullException.ThrowIfNull(portable);
 
-            if (bundle.Id == 0 || bundle.Descriptor.Id != bundle.Id ||
-                !string.Equals(bundle.Descriptor.Version, reference.Version, StringComparison.Ordinal))
+            if (portable.Id == 0 || portable.Descriptor.Id != portable.Id ||
+                !string.Equals(portable.Descriptor.Version, reference.Version, StringComparison.Ordinal))
                 throw new InvalidOperationException(
                     $"Materialized portable bundle '{reference.Ontology}' has an invalid Domain ID or exact version.");
 
