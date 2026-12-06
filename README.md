@@ -308,7 +308,9 @@ See [architecture](docs/ARCHITECTURE.md) for the full repository boundary.
 
 The REST host also exposes a separate Experience artifact store and mutable publication pointer. Every mutation—including MicroBundle artifact writes, portable identity ingestion, Experience artifact uploads, and publication-pointer changes—requires the Workshop editor credential configured as `Repository:WorkshopPublisherKey` and supplied in `X-Workshop-Publisher-Key`. The host fails closed with `503` when that credential is not configured and rejects missing or incorrect credentials with `401`. The former generic `Repository:WriteApiKey` / `X-Repository-Write-Key` contract no longer grants write authority.
 
-Experience artifacts are stored as immutable serialized bytes at `experiences/artifacts/{experienceId}/{version}/{sha256}.experience`. The repository verifies the content hash and remains independent of WebPage or any specific Experience implementation; the host retrieves the verified artifact, deserializes its definition, and passes its MicroBundle requirements to FSM_COS. Artifact storage and the mutable publication pointer remain separate concerns.
+Experience artifacts are stored as immutable serialized bytes at `experiences/artifacts/{experienceId}/{version}/{sha256}.experience`. The repository verifies the content hash and remains independent of WebPage or any specific Experience implementation; the host retrieves the verified artifact, interprets its definition, and passes its MicroBundle requirements to FSM_COS. Artifact storage and the mutable publication pointer remain separate concerns.
+
+`RestExperienceClient` is the read-only consumer path. `RestExperiencePublisher` is the typed producer path: it sends the existing Workshop publisher credential, uploads opaque `ExperienceArtifact` bytes, and reads back the exact bytes and publication pointer to verify writes. It does not define or parse an Experience manifest; serialization remains owned by the producing host.
 
 | Method and route | Purpose |
 |---|---|
