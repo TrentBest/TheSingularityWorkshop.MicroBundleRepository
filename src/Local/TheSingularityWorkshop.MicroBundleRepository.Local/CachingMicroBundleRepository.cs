@@ -31,6 +31,7 @@ public sealed class CachingMicroBundleRepository : IMicroBundleRepository
     {
         cancellationToken.ThrowIfCancellationRequested();
 
+        var corruptCacheEntry = false;
         try
         {
             var cached = await _cache.GetAsync(address, cancellationToken).ConfigureAwait(false);
@@ -40,9 +41,10 @@ public sealed class CachingMicroBundleRepository : IMicroBundleRepository
         catch (ArgumentException)
         {
             // A file at the expected content address whose bytes fail SHA-256
-            // verification is not a cache hit. A successful origin read below
-            // replaces it atomically through FileSystemMicroBundleRepository.
+            // verification is not a cache hit. Repair it only after the origin
+            // supplies bytes that validate against the requested address.
             cancellationToken.ThrowIfCancellationRequested();
+            corruptCacheEntry = true;
         }
 
         var artifact = await _origin.GetAsync(address, cancellationToken).ConfigureAwait(false);
@@ -50,11 +52,16 @@ public sealed class CachingMicroBundleRepository : IMicroBundleRepository
             return null;
 
         // Never persist an origin response under a different identity.
+        // MicroBundleArtifact also verifies the bytes against its content hash.
         if (artifact.Address != address)
             throw new InvalidDataException(
                 $"Repository returned {artifact.Address} for requested artifact {address}.");
 
-        await _cache.PutAsync(artifact, cancellationToken).ConfigureAwait(false);
+        if (corruptCacheEntry)
+            await _cache.RepairCorruptArtifactAsync(artifact, cancellationToken).ConfigureAwait(false);
+        else
+            await _cache.PutAsync(artifact, cancellationToken).ConfigureAwait(false);
+
         return artifact;
     }
 
