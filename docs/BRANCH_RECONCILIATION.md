@@ -1,5 +1,36 @@
 # Branch reconciliation — current audit
 
+## Current owner checkpoint — 2026-12-06
+
+**Audited development head:** `fb3c2d6a8044c23ebf2c86787c98ec34b8d75f14`  
+**Live remote inventory:** 8 branches. The permanent publication policy remains exactly `development` + `master`.  
+**Operational interpretation:** Sith is a pre-publication constraint, not a development constraint. Do not block active development, integration, package verification, Pages artifact assembly, or CI on extra historical branches.
+
+### Current inventory
+
+| Branch | Current disposition | Reason |
+|---|---|---|
+| `development` | Retain | Active integration branch |
+| `master` | Retain unchanged | Prior published/released baseline |
+| `docs/visual-readme` | **Candidate for owner deletion** | Visual/docs implementation is superseded by current development; no unique asset/content remains authoritative |
+| `feature/ontology-address-mapping` | **Candidate for owner deletion** | Open draft PR #31's ontology-string replacement conflicts with the accepted portable identity + repository-local binding model; no whole-branch merge |
+| `work/microbundle-artifact-discovery` | **Candidate for owner deletion** | Open draft PR #21's pagination concepts are already represented by the current bounded artifact catalog; old interface/REST/runtime changes are superseded |
+| `release-prep/rest-1.0.0` | **Candidate for owner deletion** | Closed PR #13; .NET 8 workflow and release assertions are obsolete for the current alpha package line |
+| `release-prep/core-1.0.0` | Retain pending decision | Contains federation/hosting design material not yet distilled into an accepted proposal or explicitly deferred |
+| `fix/repository-boundary` | Retain pending decision | Contains the unique published-Experience enumeration idea (`ListPublishedAsync` / `GET /api/experiences`); needs a paginated/provider-parity design decision before discard |
+
+**Owner action:** four branches are candidates for manual deletion after the owner rechecks the exact remote heads. No branch was deleted, no PR was closed, and no branch was merged. The two retained branches are not deletion-approved.
+
+### Publication-gate behavior
+
+- The live `sith-policy.yml` workflow continues to report whether the exact branch pair exists. Its red result does not block development.
+- `package.yml` runs verification independently. A separate `sith-publication-gate` job runs only for an explicit manual publish request; the publish job remains hard-disabled pending owner authorization and requires that gate if later enabled.
+- `pages.yml` builds and validates the Pages artifact independently. Its deployment job requires the separate branch gate as well as the build and CiAi contract checks, and only runs for an explicit manual dispatch with `deploy: true`.
+- No package publication, release, Pages deployment, `master` update, branch deletion, or PR closure is authorized by this checkpoint.
+
+The older dated audits below are retained as historical evidence and are superseded by this current inventory/disposition.
+
+
 **Audit date:** 2026-11-20 / refreshed after integration  
 **Audited development head:** `14c1d6beafffaecaf98f1f76778500477d324623`  
 **Live remote inventory:** 15 branches. Canonical policy remains exactly `master` + `development`. The #39/#40/#41 implementation stack was merged into `development`; no branch was deleted or force-pushed by this audit.
