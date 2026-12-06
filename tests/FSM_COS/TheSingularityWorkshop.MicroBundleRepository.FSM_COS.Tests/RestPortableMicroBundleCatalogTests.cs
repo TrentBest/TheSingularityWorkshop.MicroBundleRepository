@@ -68,6 +68,36 @@ public sealed class RestPortableMicroBundleCatalogTests
     }
 
     [Fact]
+    public async Task PreloadClosureAsync_cancellation_during_transitive_resolution_does_not_publish_partial_bindings()
+    {
+        var bytes = new byte[] { 1, 2, 3, 4 };
+        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        using var cancellation = new CancellationTokenSource();
+        var transport = new ArtifactTransport(bytes, hash, requestCount =>
+        {
+            if (requestCount == 4)
+                cancellation.Cancel();
+        });
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var catalog = new RestPortableMicroBundleCatalog(
+            repository,
+            new FixedPortableMaterializer(hash),
+            new PlatformMicroBundleSlotIndex(new InMemorySlotStore()));
+        var root = new PortableMicroBundleReference(
+            "workshop:portable/materializer-fixture",
+            "2.1.0",
+            hash);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => catalog.PreloadClosureAsync([root], cancellation.Token));
+
+        Assert.Equal(4, transport.RequestCount);
+        Assert.Null(catalog.Bindings);
+        Assert.False(catalog.TryResolveDomainId(root.Ontology, out _));
+        Assert.False(catalog.TryResolve(987655UL, out _));
+    }
+
+    [Fact]
     public async Task PreloadClosureAsync_rejects_digestless_root_before_repository_access()
     {
         var transport = new ArtifactTransport([], string.Empty);
@@ -150,7 +180,10 @@ public sealed class RestPortableMicroBundleCatalogTests
         public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
     }
 
-    private sealed class ArtifactTransport(byte[] bytes, string hash) : IRestTransport
+    private sealed class ArtifactTransport(
+        byte[] bytes,
+        string hash,
+        Action<int>? afterRequest = null) : IRestTransport
     {
         public int RequestCount { get; private set; }
 
@@ -158,6 +191,8 @@ public sealed class RestPortableMicroBundleCatalogTests
         {
             cancellationToken.ThrowIfCancellationRequested();
             RequestCount++;
+            afterRequest?.Invoke(RequestCount);
+            cancellationToken.ThrowIfCancellationRequested();
 
             if (request.Uri.AbsolutePath.EndsWith("/api/microbundles/identity", StringComparison.Ordinal))
             {
