@@ -73,6 +73,11 @@
     {
       "claim": "Published Experience retrieval through host activation is complete.",
       "classification": "not-claimed"
+    },
+    {
+      "claim": "The Local read-through cache repairs a corrupt cache entry only from origin bytes verified against the requested SHA-256; ordinary repository writes remain create-only.",
+      "classification": "implemented",
+      "source": "src/Local/TheSingularityWorkshop.MicroBundleRepository.Local/CachingMicroBundleRepository.cs"
     }
   ],
   "interactionMode": "domain-specific-instrument",
@@ -110,7 +115,7 @@
     },
     {
       "repository": "TrentBest/ConstructorBots",
-      "reason": "Potential producer of opaque, versioned Experience artifacts; payload serialization and end-to-end host activation remain producer/consumer-owned and unverified."
+      "reason": "Separate RTS construction-simulation domain; only a potential future producer of opaque Experience artifacts if a concrete output contract requires it. No integration or dependency is claimed."
     }
   ]
 }
