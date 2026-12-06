@@ -21,6 +21,7 @@
 | Dependency closure, arbitration, convergence, RuntimeAssembly | FSM_COS | [FSM_COS repository](https://github.com/TrentBest/FSM_COS) | Composition owner; consumes verified artifacts and produces the runtime; not repository or execution responsibility |
 | Runtime execution and explicit/nested execution boundaries | FSM_Execution | [FSM_Execution repository](https://github.com/TrentBest/TheSingularityWorkshop.FSM_Execution) | Execution owner; consumes the composed runtime; not artifact storage or composition responsibility |
 | Host activation and visual manifestation | WebPage / AnyApp / other hosts | [WebPage](https://github.com/TrentBest/WebPage) · [AnyApp](https://github.com/TrentBest/AnyApp) | Consumer layer; must not be artifact authority |
+| Pages visitor experience | Repository + StoryBuilder + CiAi | [experience source](../site/index.html) · [destination declaration](../site/destination.json) · [Pages workflow](../.github/workflows/pages.yml) · [StoryBuilder brief](coordination/StoryBuilderExperienceBrief.md) | Candidate static cinematic and evidence surface; exact-SHA build/provenance and CiAi contract validation are wired; deployment requires manual dispatch with deploy=true and has not occurred |
 
 ## Identity reconciliation status
 
