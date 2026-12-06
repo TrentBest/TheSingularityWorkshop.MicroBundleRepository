@@ -136,6 +136,66 @@ public sealed class FileSystemMicroBundleIdentityRepository : IMicroBundleIdenti
         return new MicroBundleArtifact(address, bytes);
     }
 
+    /// <summary>
+    /// Repairs a corrupt local cache entry from an already verified content-addressed artifact.
+    /// This is deliberately separate from ordinary writes, which remain create-only.
+    /// </summary>
+    internal async ValueTask RepairCorruptArtifactAsync(
+        MicroBundleArtifact artifact,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(artifact);
+        cancellationToken.ThrowIfCancellationRequested();
+
+        await using var repositoryLock = await AcquireLockAsync(cancellationToken);
+        var path = GetArtifactPath(artifact.Address);
+        if (!File.Exists(path))
+        {
+            await WriteArtifactDurablyAsync(artifact, cancellationToken);
+            return;
+        }
+
+        var existingBytes = await File.ReadAllBytesAsync(path, cancellationToken);
+        var expectedHash = Convert.FromHexString(artifact.Address.ContentHash);
+        var existingHash = SHA256.HashData(existingBytes);
+        if (CryptographicOperations.FixedTimeEquals(existingHash, expectedHash))
+        {
+            if (!existingBytes.AsSpan().SequenceEqual(artifact.Content.Span))
+                throw new InvalidDataException(
+                    "A different valid artifact already occupies the requested cache address.");
+
+            return;
+        }
+
+        // Only a cache entry whose bytes fail the address's SHA-256 may be repaired.
+        // The replacement is flushed before the atomic rename, just like a first write.
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        var temporary = path + ".repair-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            await using (var stream = new FileStream(
+                temporary,
+                FileMode.CreateNew,
+                FileAccess.Write,
+                FileShare.None,
+                bufferSize: 81920,
+                options: FileOptions.Asynchronous | FileOptions.WriteThrough))
+            {
+                await stream.WriteAsync(artifact.Content, cancellationToken);
+                await stream.FlushAsync(cancellationToken);
+                stream.Flush(flushToDisk: true);
+            }
+
+            cancellationToken.ThrowIfCancellationRequested();
+            File.Move(temporary, path, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporary))
+                File.Delete(temporary);
+        }
+    }
+
     /// <summary>Stores an artifact through the numeric API while protecting identity-bound IDs.</summary>
     public async ValueTask PutAsync(
         MicroBundleArtifact artifact,
