@@ -69,7 +69,7 @@ h1{font-size:clamp(2.6rem,6.2vw,6.2rem);line-height:.91;letter-spacing:-.065em;m
 <div class="eyebrow">04 / Ownership handoff</div><h2>Delivery is not composition.</h2>
 <p class="lead">Repository stores, retrieves, publishes, and verifies opaque bytes. FSM_COS resolves dependency closure, assigns platform-local slots, validates composition, and assembles the runtime.</p>
 <p class="copy">MicroBundleDomain owns capability and dependency meaning. FSM_Execution owns runtime execution boundaries. The Repository does not discover semantic dependencies, arbitrate bundles, define an Experience payload schema, or activate an Experience.</p>
-<div class="identity"><span>Producer</span><strong>RestExperiencePublisher · credentialed upload + readback</strong><span>Publication</span><strong>Explicit pointer · exact immutable address</strong><span>Local proof</span><strong>Upload → publish → retrieve → unpublish → retain bytes</strong></div>
+<div class="identity"><span>Producer</span><strong>RestExperiencePublisher · credentialed upload + readback</strong><span>Publication</span><strong>Explicit pointer · exact immutable address</strong><span>Local lifecycle test</span><strong>Upload → publish → retrieve → unpublish → retain bytes</strong></div>
 <div class="actions"><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain">Inspect MicroBundleDomain ↗</a><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/issues/51">Inspect FSM_COS contract ↗</a><button class="btn primary next">Open the evidence console →</button></div>
 </section>
 <section class="scene" data-title="Explore">
@@ -99,7 +99,7 @@ h1{font-size:clamp(2.6rem,6.2vw,6.2rem);line-height:.91;letter-spacing:-.065em;m
 <div class="trace"><span>Producer</span><b>RestExperiencePublisher</b></div>
 <div class="trace"><span>Consumer</span><b>RestExperienceClient</b></div>
 <div class="trace"><span>Local lifecycle</span><b>Upload → publish → retrieve → unpublish → retain</b></div>
-<p class="disclaimer">Opaque bytes only. The producing host owns serialization; host activation remains a separate, unverified consumer responsibility.</p>
+<p class="disclaimer">Opaque bytes only. Source tests cover the lifecycle; exact-head CI is pending. The producing host owns serialization; host activation remains a separate, unverified consumer responsibility.</p>
 </section>
 <section class="console"><h3>Build provenance</h3><p id="build-provenance" class="provenance">Loading the exact Pages build identity…</p><p><a href="./destination.json">Destination declaration ↗</a> · <a href="./repository.json">CiAi manifest ↗</a> · <a href="./progress.json">Progress declaration ↗</a></p></section>
 </aside>
