@@ -2,22 +2,22 @@
 
 ## Current owner checkpoint — 2026-12-06
 
-**Audited development head:** `fb3c2d6a8044c23ebf2c86787c98ec34b8d75f14`  
+**Audited development head:** `82d3e79b5ce743e6703ad7506592b3779a1f8489`  
 **Live remote inventory:** 8 branches. The permanent publication policy remains exactly `development` + `master`.  
 **Operational interpretation:** Sith is a pre-publication constraint, not a development constraint. Do not block active development, integration, package verification, Pages artifact assembly, or CI on extra historical branches.
 
 ### Current inventory
 
-| Branch | Current disposition | Reason |
-|---|---|---|
-| `development` | Retain | Active integration branch |
-| `master` | Retain unchanged | Prior published/released baseline |
-| `docs/visual-readme` | **Candidate for owner deletion** | Visual/docs implementation is superseded by current development; no unique asset/content remains authoritative |
-| `feature/ontology-address-mapping` | **Candidate for owner deletion** | Open draft PR #31's ontology-string replacement conflicts with the accepted portable identity + repository-local binding model; no whole-branch merge |
-| `work/microbundle-artifact-discovery` | **Candidate for owner deletion** | Open draft PR #21's pagination concepts are already represented by the current bounded artifact catalog; old interface/REST/runtime changes are superseded |
-| `release-prep/rest-1.0.0` | **Candidate for owner deletion** | Closed PR #13; .NET 8 workflow and release assertions are obsolete for the current alpha package line |
-| `release-prep/core-1.0.0` | Retain pending decision | Contains federation/hosting design material not yet distilled into an accepted proposal or explicitly deferred |
-| `fix/repository-boundary` | Retain pending decision | Contains the unique published-Experience enumeration idea (`ListPublishedAsync` / `GET /api/experiences`); needs a paginated/provider-parity design decision before discard |
+| Branch | Ahead / behind development | Current disposition | Reason |
+|---|---:|---|---|
+| `development` | — | Retain | Active integration branch |
+| `master` | — | Retain unchanged | Prior published/released baseline |
+| `docs/visual-readme` | 36 / 559 | **Candidate for owner deletion** | Visual/docs implementation is superseded by current development; no unique asset/content remains authoritative |
+| `feature/ontology-address-mapping` | 35 / 328 | **Candidate for owner deletion** | Open draft PR #31's ontology-string replacement conflicts with the accepted portable identity + repository-local binding model; no whole-branch merge |
+| `work/microbundle-artifact-discovery` | 104 / 559 | **Candidate for owner deletion** | Open draft PR #21's pagination concepts are already represented by the current bounded artifact catalog; old interface/REST/runtime changes are superseded |
+| `release-prep/rest-1.0.0` | 28 / 559 | **Candidate for owner deletion** | Closed PR #13; .NET 8 workflow and release assertions are obsolete for the current alpha package line |
+| `release-prep/core-1.0.0` | 59 / 559 | Retain pending decision | Contains federation/hosting design material not yet distilled into an accepted proposal or explicitly deferred |
+| `fix/repository-boundary` | 36 / 559 | Retain pending decision | Contains the unique published-Experience enumeration idea (`ListPublishedAsync` / `GET /api/experiences`); needs a paginated/provider-parity design decision before discard |
 
 **Owner action:** four branches are candidates for manual deletion after the owner rechecks the exact remote heads. No branch was deleted, no PR was closed, and no branch was merged. The two retained branches are not deletion-approved.
 
