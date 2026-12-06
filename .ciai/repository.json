@@ -5,30 +5,78 @@
     {
       "id": "build-test",
       "label": "Build and test",
-      "workflowFile": "build.yml"
-    },
-    {
-      "id": "package",
-      "label": "Package verification",
-      "workflowFile": "package.yml"
+      "workflowFile": "build.yml",
+      "providerId": "github-actions",
+      "renderer": "github-actions-workflow",
+      "outputPath": ".github/badges/build-test.svg",
+      "altText": "Build and test status badge",
+      "evidenceSource": "github-actions-workflow",
+      "unknownState": "unavailable",
+      "targetUrl": null,
+      "imageUrl": null
     },
     {
       "id": "ciai-observation",
       "label": "CiAi repository observation",
-      "workflowFile": "ciai-observe.yml"
+      "workflowFile": "ciai-observe.yml",
+      "providerId": "github-actions",
+      "renderer": "github-actions-workflow",
+      "outputPath": ".github/badges/ciai-observation.svg",
+      "altText": "CiAi repository observation status badge",
+      "evidenceSource": "github-actions-workflow",
+      "unknownState": "unavailable",
+      "targetUrl": null,
+      "imageUrl": null
     },
     {
-      "id": "sith-policy",
-      "label": "Sith policy",
-      "workflowFile": "sith-policy.yml"
+      "id": "package",
+      "label": "Package verification",
+      "workflowFile": "package.yml",
+      "providerId": "github-actions",
+      "renderer": "github-actions-workflow",
+      "outputPath": ".github/badges/package.svg",
+      "altText": "Package verification status badge",
+      "evidenceSource": "github-actions-workflow",
+      "unknownState": "unavailable",
+      "targetUrl": null,
+      "imageUrl": null
     },
     {
       "id": "pages",
       "label": "GitHub Pages",
-      "workflowFile": "pages.yml"
+      "workflowFile": "pages.yml",
+      "providerId": "github-actions",
+      "renderer": "github-actions-workflow",
+      "outputPath": ".github/badges/pages.svg",
+      "altText": "GitHub Pages status badge",
+      "evidenceSource": "github-actions-workflow",
+      "unknownState": "unavailable",
+      "targetUrl": null,
+      "imageUrl": null
+    },
+    {
+      "id": "sith-policy",
+      "label": "Sith policy",
+      "workflowFile": "sith-policy.yml",
+      "providerId": "github-actions",
+      "renderer": "github-actions-workflow",
+      "outputPath": ".github/badges/sith-policy.svg",
+      "altText": "Sith policy status badge",
+      "evidenceSource": "github-actions-workflow",
+      "unknownState": "unavailable",
+      "targetUrl": null,
+      "imageUrl": null
     }
   ],
   "dependencies": [
+    {
+      "repository": "TrentBest/FSM_API",
+      "capability": "source-integrated FSM runtime dependency"
+    },
+    {
+      "repository": "TrentBest/FSM_UserIO",
+      "capability": "source-integrated user I/O dependency"
+    },
     {
       "repository": "TrentBest/TheSingularityWorkshop.CiAi",
       "capability": "pinned Pages deployer and repository contract validation"
@@ -40,14 +88,6 @@
     {
       "repository": "TrentBest/TheSingularityWorkshop.FSM_REST",
       "capability": "REST transport source integration"
-    },
-    {
-      "repository": "TrentBest/FSM_API",
-      "capability": "source-integrated FSM runtime dependency"
-    },
-    {
-      "repository": "TrentBest/FSM_UserIO",
-      "capability": "source-integrated user I/O dependency"
     },
     {
       "repository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
@@ -64,6 +104,15 @@
       "targetRepository": "TrentBest/TheSingularityWorkshop.CiAi",
       "artifactKind": "pinned-pages-artifact-deployer",
       "authorityRepository": "TrentBest/TheSingularityWorkshop.CiAi"
+    },
+    {
+      "relationshipId": "fsm-api-runtime",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
+      "targetRepository": "TrentBest/FSM_API",
+      "artifactKind": "source-integrated-runtime-dependency",
+      "authorityRepository": "TrentBest/FSM_API"
     },
     {
       "relationshipId": "fsm-cos-composition",
@@ -84,15 +133,6 @@
       "authorityRepository": "TrentBest/TheSingularityWorkshop.FSM_REST"
     },
     {
-      "relationshipId": "fsm-api-runtime",
-      "contractVersion": 1,
-      "kind": "BuildDependency",
-      "sourceRepository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
-      "targetRepository": "TrentBest/FSM_API",
-      "artifactKind": "source-integrated-runtime-dependency",
-      "authorityRepository": "TrentBest/FSM_API"
-    },
-    {
       "relationshipId": "fsm-userio-runtime",
       "contractVersion": 1,
       "kind": "BuildDependency",
@@ -111,5 +151,6 @@
       "authorityRepository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain"
     }
   ],
-  "adp": null
+  "adp": null,
+  "observerProfile": null
 }
