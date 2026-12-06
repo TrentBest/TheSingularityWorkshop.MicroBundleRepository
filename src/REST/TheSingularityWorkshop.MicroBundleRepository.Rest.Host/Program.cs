@@ -20,6 +20,11 @@ if (string.Equals(mode, "Local", StringComparison.OrdinalIgnoreCase))
     builder.Services.AddSingleton<IMicroBundleIdentityRepository>(local);
     builder.Services.AddSingleton<IMicroBundleRepositoryObserver>(local);
     builder.Services.AddSingleton<IMicroBundleArtifactCatalog>(local);
+
+    // Local development uses the same Experience contracts and immutable-address
+    // semantics as Azure, with filesystem-backed artifact and publication stores.
+    builder.Services.AddSingleton<IExperienceRepository>(new FileSystemExperienceRepository(root));
+    builder.Services.AddSingleton<IExperienceCatalog>(new FileSystemExperienceCatalog(root));
 }
 else
 {
@@ -480,8 +485,8 @@ app.MapGet(
         if (experienceId == 0)
             return Results.BadRequest(new { error = "Experience ID must be greater than zero." });
 
-        // Local mode currently has no local Experience storage adapter. Return an
-        // explicit service-unavailable response instead of a DI/startup failure.
+        // Both Azure and Local modes register an Experience catalog. Keep an explicit
+        // unavailable response for custom hosts that intentionally omit the service.
         var catalog = services.GetService<IExperienceCatalog>();
         if (catalog is null)
             return Results.Problem(
