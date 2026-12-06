@@ -448,3 +448,8 @@ RuntimeAssembly
   <em>The Singularity Workshop — Tools for the curious, the bold, and the systemically inclined.</em><br />
   <a href="https://github.com/TrentBest">GitHub</a> · <a href="https://www.patreon.com/TheSingularityWorkshop">Support the Workshop</a>
 </p>
+
+
+### Local Experience development
+
+When `Repository:Mode` is `Local`, the REST host registers filesystem-backed `IExperienceRepository` and `IExperienceCatalog` implementations under `Repository:LocalRoot`. Immutable Experience bytes and mutable publication pointers share that root but use separate `artifacts/` and `publications/` areas. The Local adapter supports the same upload, publication lookup, immutable retrieval, and unpublish semantics as the Azure-backed contract; unpublishing removes only the pointer and retains artifact bytes. This enables local consumer integration without requiring an Azure account. It does not prove host composition or Experience activation.
