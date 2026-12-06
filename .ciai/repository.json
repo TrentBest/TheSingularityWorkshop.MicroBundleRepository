@@ -1,0 +1,115 @@
+{
+  "schema": "ciai.repository.v2",
+  "repository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
+  "badges": [
+    {
+      "id": "build-test",
+      "label": "Build and test",
+      "workflowFile": "build.yml"
+    },
+    {
+      "id": "package",
+      "label": "Package verification",
+      "workflowFile": "package.yml"
+    },
+    {
+      "id": "ciai-observation",
+      "label": "CiAi repository observation",
+      "workflowFile": "ciai-observe.yml"
+    },
+    {
+      "id": "sith-policy",
+      "label": "Sith policy",
+      "workflowFile": "sith-policy.yml"
+    },
+    {
+      "id": "pages",
+      "label": "GitHub Pages",
+      "workflowFile": "pages.yml"
+    }
+  ],
+  "dependencies": [
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.CiAi",
+      "capability": "pinned Pages deployer and repository contract validation"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.FSM_COS",
+      "capability": "runtime composition adapter and portable catalog integration"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.FSM_REST",
+      "capability": "REST transport source integration"
+    },
+    {
+      "repository": "TrentBest/FSM_API",
+      "capability": "source-integrated FSM runtime dependency"
+    },
+    {
+      "repository": "TrentBest/FSM_UserIO",
+      "capability": "source-integrated user I/O dependency"
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
+      "capability": "portable MicroBundle identity and capability contracts"
+    }
+  ],
+  "extensions": [],
+  "relationships": [
+    {
+      "relationshipId": "ciai-pages-deployer",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.CiAi",
+      "artifactKind": "pinned-pages-artifact-deployer",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.CiAi"
+    },
+    {
+      "relationshipId": "fsm-cos-composition",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.FSM_COS",
+      "artifactKind": "source-integrated-composition-adapter",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.FSM_COS"
+    },
+    {
+      "relationshipId": "fsm-rest-transport",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.FSM_REST",
+      "artifactKind": "source-integrated-rest-transport",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.FSM_REST"
+    },
+    {
+      "relationshipId": "fsm-api-runtime",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
+      "targetRepository": "TrentBest/FSM_API",
+      "artifactKind": "source-integrated-runtime-dependency",
+      "authorityRepository": "TrentBest/FSM_API"
+    },
+    {
+      "relationshipId": "fsm-userio-runtime",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
+      "targetRepository": "TrentBest/FSM_UserIO",
+      "artifactKind": "source-integrated-userio-dependency",
+      "authorityRepository": "TrentBest/FSM_UserIO"
+    },
+    {
+      "relationshipId": "microbundle-domain-contract",
+      "contractVersion": 1,
+      "kind": "BuildDependency",
+      "sourceRepository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
+      "targetRepository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
+      "artifactKind": "portable-identity-contract",
+      "authorityRepository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain"
+    }
+  ],
+  "adp": null
+}
