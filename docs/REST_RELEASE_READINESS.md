@@ -206,11 +206,11 @@ REST must expose distinguishable outcomes for unpublished/not found, malformed a
 
 ## 5. Suggested implementation order
 
-1. **Contract first:** settle publication DTO/status semantics and dependency hash resolution with WebPage, MicroBundleDomain and FSM_COS owners.
-2. **Small vertical slice:** add Experience publication GET + immutable Experience GET with host DI and focused HTTP tests.
-3. **Integrity and failure behavior:** corrupt bytes, absent pointer/artifact, storage failure, cancellation and oversized requests.
-4. **Security:** define read/write policy and limits before public exposure.
-5. **Discovery branch reconciliation:** decide whether paginated inventory is compatible and bring its tests onto the chosen integration branch.
+1. **Contract first — partial:** Experience publication DTO/status semantics and immutable addressing are implemented. Remaining contract work is dependency-hash resolution with WebPage, MicroBundleDomain and FSM_COS owners.
+2. **Experience REST vertical slice — implemented in source:** publication GET/PUT/DELETE, immutable GET, Local/Azure host registration, `RestExperienceClient`, and typed `RestExperiencePublisher` now exist with host and publisher tests. Exact-head CI is pending.
+3. **Integrity and failure behavior:** retain coverage for corrupt bytes, absent pointer/artifact, storage failure, cancellation, unauthorized/wrong-key mutation, concurrency, and oversized requests; close remaining gaps with tests.
+4. **Security:** publisher authorization and opt-in CORS are defined; verify deployment secret handling, rotation, and network exposure before public use.
+5. **Discovery branch reconciliation:** retain the unique published-Experience enumeration idea for a paginated/provider-parity decision; no old branch implementation is merged wholesale. Sith remains a pre-publication gate, not a development blocker.
 6. **End-to-end consumer proof:** retrieval → verification → composition → activation while preserving current active Experience on failure.
 7. **Package validation:** exact-commit CI, package inspection, dependency/API compatibility, clean consumer test.
 8. **Release decision:** update the checklist to show evidence; obtain explicit approval before publication.
