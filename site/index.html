@@ -13,7 +13,7 @@ body{min-height:100svh;background:radial-gradient(ellipse at 28% 38%,#18334b 0,t
 a{color:var(--cyan);text-underline-offset:3px}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
 .shell{min-height:100svh;max-width:1600px;margin:auto;padding:0 clamp(1rem,3vw,3.5rem);display:grid;grid-template-rows:auto 1fr auto}
 header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:.78rem}
-footer{border:0;border-top:1px solid var(--line)}.brand{font-weight:900;letter-spacing:.15em;color:var(--ink);text-transform:uppercase;text-decoration:none}.brand i{color:var(--cyan);font-style:normal}.nav{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+footer{border:0;border-top:1px solid var(--line)}.brand{font-weight:900;letter-spacing:.15em;color:var(--ink);text-transform:uppercase;text-decoration:none}.brand i{color:var(--cyan);font-style:normal}.jazz-hands{display:inline-flex;align-items:center;gap:.42rem;padding:.35rem .62rem;border:1px solid #f4cb7888;border-radius:999px;background:#171b25cc;color:var(--gold);font:800 .65rem/1 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.12em;text-decoration:none;box-shadow:0 0 18px #f4cb781c;animation:jazz-glow 4s ease-in-out infinite}.jazz-hands span{white-space:nowrap}.jazz-hands:hover{border-color:var(--gold);box-shadow:0 0 22px #f4cb7840}.nav{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
 main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:clamp(1.2rem,3vw,3rem);align-items:center;padding:clamp(1rem,3vh,2.5rem) 0;min-height:0}
 .stage{position:relative;min-height:590px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;border:1px solid #263d55;border-radius:1.4rem;background:linear-gradient(145deg,#0c1928dd,#0b1220f2);padding:clamp(1.2rem,3vw,3rem);isolation:isolate}
 .stage:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 49.9%,#7ce4e70d 50%,transparent 50.1%),linear-gradient(transparent 49.9%,#7ce4e70d 50%,transparent 50.1%);background-size:48px 48px;mask-image:linear-gradient(90deg,#000,transparent 90%)}
@@ -29,7 +29,7 @@ h1{font-size:clamp(2.6rem,6.2vw,6.2rem);line-height:.91;letter-spacing:-.065em;m
 .stepnav{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem}.dot{width:1.8rem;height:1.8rem;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);font-size:.7rem;cursor:pointer}.dot[aria-current=true]{background:var(--cyan);color:#07131c;border-color:var(--cyan);font-weight:900}
 .identity{display:grid;grid-template-columns:1fr auto;gap:.4rem .8rem;border:1px solid var(--line);border-radius:.8rem;padding:.8rem;background:#0b1523;margin:1rem 0}.identity span{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}.identity strong{font-size:.75rem;text-align:right;overflow-wrap:anywhere}.disclaimer{color:var(--gold)!important;font-size:.7rem!important}
 .provenance{font-size:.68rem;color:var(--muted);overflow-wrap:anywhere}
-@keyframes arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes orbit{to{transform:rotate(360deg)}}
+@keyframes arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes jazz-glow{0%,100%{box-shadow:0 0 12px #f4cb7812}50%{box-shadow:0 0 22px #f4cb7838}}
 @media(max-width:900px){main{grid-template-columns:1fr;padding:1rem 0}.stage{min-height:470px}.aside{grid-template-columns:1fr 1fr}.status-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:620px){header,footer{align-items:flex-start;flex-direction:column}.nav{gap:.7rem}.stage{min-height:460px;padding:1rem}.aside{grid-template-columns:1fr}.seal{width:min(55vw,220px)}h1{font-size:clamp(2.5rem,13vw,4.3rem)}.status-grid{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -39,7 +39,7 @@ h1{font-size:clamp(2.6rem,6.2vw,6.2rem);line-height:.91;letter-spacing:-.065em;m
 <div class="shell">
 <header>
 <a class="brand" href="./index.html">THE SINGULARITY WORKSHOP <i>/ MICRO BUNDLE REPOSITORY</i></a>
-<nav class="nav"><a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository">Source</a><a href="https://github.com/TrentBest/StoryBuilder/issues/26">Story grammar</a><button class="btn" id="replay" type="button">Replay ↺</button><button class="btn primary" id="skip" type="button">Skip / Explore now ↗</button></nav>
+<nav class="nav"><a class="jazz-hands" href="https://trentbest.github.io/StoryBuilder/" aria-label="Return to StoryBuilder Archive">👐 <span>JAZZ HANDS</span></a><a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository">Source</a><a href="https://github.com/TrentBest/StoryBuilder/issues/26">Story grammar</a><button class="btn" id="replay" type="button">Replay ↺</button><button class="btn primary" id="skip" type="button">Skip / Explore now ↗</button></nav>
 </header>
 <main>
 <section class="stage" id="stage" tabindex="-1" aria-live="polite">
