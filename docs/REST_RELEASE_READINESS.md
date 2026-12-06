@@ -52,7 +52,7 @@ The package-based build consumes published `MicroBundleDomain 1.0.1`, `FSM_REST 
 
 **Implementation and the separate FSM_COS adapter are integrated; the repository is not release-ready.** The Local REST host now registers filesystem-backed Experience artifact and publication stores, with a host lifecycle test added for upload → publish → lookup → retrieve → unpublish → retained bytes. Exact-head CI is pending for that change. The next critical engineering work is to complete the Domain/FSM_COS identity mapping proof, clean external consumer test, live Azure proof, and assembly isolation policy. The Sith branch check is reserved for publication/deployment.
 
-**Release controls:** no NuGet publication, release, deployment, branch deletion, or `master` rewrite has been performed. Package publication remains hard-disabled. If enabled later, its `sith-publication-gate` runs only for an explicit manual publish request and must pass before publishing. The Pages deploy job likewise requires its explicit manual dispatch, build, CiAi contract validation, and Sith publication gate.
+**Release controls:** no NuGet publication, release, deployment, branch deletion, or `master` rewrite has been performed. Package publication remains hard-disabled. If enabled later, its `sith-publication-gate` runs only for an explicit manual publish request and must pass before publishing. The Pages deploy job likewise requires its explicit manual dispatch, build, CiAi contract validation, and Sith publication gate. The `development` Sith report is read-only; the pre-existing `master` copy still contains a scheduled/default-branch badge commit path with `contents: write`. It was not modified and requires owner-authorized reconciliation before any `master` update.
 
 ---
 
