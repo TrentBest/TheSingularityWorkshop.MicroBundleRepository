@@ -1,6 +1,7 @@
 {
   "schema": "ciai.repository.v2",
   "repository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
+  "observerProfile": null,
   "badges": [
     {
       "id": "build-test",
@@ -151,6 +152,5 @@
       "authorityRepository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain"
     }
   ],
-  "adp": null,
-  "observerProfile": null
+  "adp": null
 }
