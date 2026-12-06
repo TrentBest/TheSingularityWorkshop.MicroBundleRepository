@@ -312,6 +312,22 @@ Experience artifacts are stored as immutable serialized bytes at `experiences/ar
 
 `RestExperienceClient` is the read-only consumer path. `RestExperiencePublisher` is the typed producer path: it sends the existing Workshop publisher credential, uploads opaque `ExperienceArtifact` bytes, and reads back the exact bytes and publication pointer to verify writes. It does not define or parse an Experience manifest; serialization remains owned by the producing host.
 
+A producer can publish an already-serialized payload without teaching the repository its format:
+
+```csharp
+using System.Security.Cryptography;
+
+var contentHash = Convert.ToHexString(SHA256.HashData(payloadBytes)).ToLowerInvariant();
+var address = new ExperienceArtifactAddress(experienceId, version, contentHash);
+var artifact = new ExperienceArtifact(address, payloadBytes);
+
+var publisher = new RestExperiencePublisher(repositoryUri, transport, publisherKey);
+await publisher.PutAsync(artifact, cancellationToken);
+await publisher.PublishAsync(new ExperiencePublication(address), cancellationToken);
+```
+
+The producer owns `payloadBytes` and its serialization contract. Inject `publisherKey` from the host's secret/configuration provider; do not hard-code it. Publishing is a separate explicit step after immutable upload/readback.
+
 | Method and route | Purpose |
 |---|---|
 | `PUT /api/microbundles/identity` | Ingest Base64 bytes under `{ ontology, version, contentBase64 }`; the repository computes SHA-256 and returns the portable identity plus its repository-local numeric binding. |
