@@ -37,6 +37,11 @@ public sealed class FileSystemMicroBundleRepository : IMicroBundleIdentityReposi
         await _identityRepository.PutAsync(artifact, cancellationToken);
     }
 
+    internal ValueTask RepairCorruptArtifactAsync(
+        MicroBundleArtifact artifact,
+        CancellationToken cancellationToken = default) =>
+        _identityRepository.RepairCorruptArtifactAsync(artifact, cancellationToken);
+
     public ValueTask<MicroBundleIdentityBinding> PutAsync(
         string ontology,
         string version,
