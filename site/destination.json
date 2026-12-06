@@ -1,0 +1,102 @@
+{
+  "schema": "workshop.pages-destination.v1",
+  "destinationId": "microbundle-repository",
+  "repository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
+  "purpose": "Store, resolve, verify, and deliver immutable MicroBundle artifacts while keeping repository storage identity separate from portable capability identity and runtime composition.",
+  "ownership": {
+    "repository": "Immutable artifact storage, portable-to-local identity binding, byte verification, REST delivery, and publisher authorization.",
+    "notOwned": [
+      "Capability semantics and dependency meaning",
+      "Dependency closure and runtime composition",
+      "Runtime execution",
+      "Experience authoring and host activation"
+    ]
+  },
+  "beats": [
+    {
+      "id": "arrival",
+      "title": "An artifact arrives",
+      "classification": "illustrative",
+      "purpose": "Establish the repository as the artifact-delivery boundary."
+    },
+    {
+      "id": "identity",
+      "title": "Identity is sealed",
+      "classification": "implemented-contract",
+      "purpose": "Show canonical ontology, exact version, and SHA-256 as portable revision identity."
+    },
+    {
+      "id": "verification",
+      "title": "Bytes are verified",
+      "classification": "implemented-contract",
+      "purpose": "Explain fail-closed integrity verification before delivery."
+    },
+    {
+      "id": "handoff",
+      "title": "Composition takes over",
+      "classification": "architecture",
+      "purpose": "Show the handoff to FSM_COS without claiming host activation is complete."
+    },
+    {
+      "id": "explore",
+      "title": "Inspect the evidence",
+      "classification": "planned-interaction",
+      "purpose": "Let visitors inspect identity, storage, workflow evidence, and ownership boundaries."
+    }
+  ],
+  "proof": [
+    {
+      "claim": "Portable revision identity is canonical ontology + exact version + SHA-256.",
+      "classification": "implemented",
+      "source": "docs/IDENTITY_RECONCILIATION.md"
+    },
+    {
+      "claim": "Repository-local storage handles are private and never become portable identity.",
+      "classification": "implemented",
+      "source": "docs/IDENTITY_RECONCILIATION.md"
+    },
+    {
+      "claim": "The additive portable FSM_COS catalog is source-integrated and requires digest pins.",
+      "classification": "implemented-source-only",
+      "source": "src/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS/RestPortableMicroBundleCatalog.cs"
+    },
+    {
+      "claim": "Published Experience retrieval through host activation is complete.",
+      "classification": "not-claimed"
+    }
+  ],
+  "interactionMode": "domain-specific-instrument",
+  "controls": [
+    "Next / Previous scene",
+    "Skip / Explore now",
+    "Replay opening",
+    "Inspect source and workflow evidence"
+  ],
+  "accessibility": {
+    "skip": true,
+    "replay": true,
+    "reducedMotion": true,
+    "captions": "All essential narrative is visible text; no narration is required.",
+    "sound": "No audio playback; silent by design.",
+    "keyboard": "Buttons and links are keyboard reachable.",
+    "responsive": true
+  },
+  "handoffs": [
+    {
+      "repository": "TrentBest/StoryBuilder",
+      "reason": "Shared cinematic grammar, continuity, and Workshop visitor navigation."
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.MicroBundleDomain",
+      "reason": "Portable capability identity and dependency declaration semantics."
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.FSM_COS",
+      "reason": "Dependency closure, platform-local slots, and runtime composition."
+    },
+    {
+      "repository": "TrentBest/TheSingularityWorkshop.CiAi",
+      "reason": "Exact-revision build evidence and explicitly authorized Pages deployment."
+    }
+  ]
+}
