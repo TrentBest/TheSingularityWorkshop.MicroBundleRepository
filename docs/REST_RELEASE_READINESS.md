@@ -19,9 +19,9 @@
 | Post-merge standard build/test | [Build and Test #44876122487](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/44876122487): **154/154 tests passed** on the new FSM_COS integration checkpoint. | Passed |
 | Post-merge source integration | Same workflow: **156/156 source-integrated tests passed**, including the current MicroBundleDomain/FSM source integration path. | Passed |
 | Post-merge package verification | [Package #44876122493](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/44876122493): verification, build, tests, and Core/Azure/REST/FSM_COS integration package packing passed. Publish job was skipped; **no NuGet package was published**. | Passed; publication skipped |
-| Branch policy | Live inventory has 8 branches: `development`, `master`, and six historical branches. Four are candidates for owner deletion; two remain pending unique-content decisions. | Pre-publication gate only; does not block development validation |
+| Branch policy | Live inventory has 8 branches: `development`, `master`, `docs/visual-readme`, `feature/ontology-address-mapping`, `fix/repository-boundary`, `release-prep/core-1.0.0`, `release-prep/rest-1.0.0`, and `work/microbundle-artifact-discovery`. Four are manual owner-deletion candidates; two remain retained pending unique-content decisions. Draft PRs #21 and #31 remain open. | Pre-publication gate only; does not block development validation |
 
-The standard test matrix is Core 43, FSM_COS integration 10, Local 26, Azure 29, REST client 14, REST Host 26, and CLI 6. The source-integrated matrix is Core 43, FSM_COS integration 12, Local 26, Azure 29, REST client 14, REST Host 26, and CLI 6. Azure identity integration tests use Azurite; they do not establish a live production-account migration or mixed-version writer safety.
+The current exact-head standard test matrix is Core 43, FSM_COS integration 10, Local 44, Azure 29, REST client 21, REST Host 27, and CLI 6 (**180/180**). The source-integrated matrix is Core 43, FSM_COS integration 23, Local 44, Azure 29, REST client 21, REST Host 27, and CLI 6 (**193/193**). Azure identity integration tests use Azurite; they do not establish a live production-account migration or mixed-version writer safety.
 
 ## Package publication posture
 
