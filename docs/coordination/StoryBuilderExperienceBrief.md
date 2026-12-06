@@ -54,6 +54,7 @@
 - **FSM_COS:** dependency closure, local slot mapping, composition, and arbitration.
 - **FSM_Execution:** runtime execution boundaries.
 - **CiAi:** build/test/policy evidence and the reusable Pages artifact/deployment contract.
+- **ConstructorBots:** potential producer of opaque, versioned Experience artifacts; `RestExperiencePublisher` provides the typed transport/readback path, while ConstructorBots retains ownership of its payload serialization and construction semantics. No runtime integration or dependency is claimed.
 - **Renderer / Visualize:** optional future visual backends; no integration should be implied until source and test evidence establish it.
 - **Audio:** optional original or appropriately licensed material only. No autoplay; sound-off must preserve the full explanation. Audio authoring/playback integration is not claimed.
 
