@@ -37,6 +37,9 @@ for marker in (
     "build-provenance",
     "Skip / Explore now",
     "Replay",
+    "JAZZ HANDS",
+    "👐",
+    "https://trentbest.github.io/StoryBuilder/",
 ):
     if marker not in html:
         raise SystemExit(f"Pages entry point is missing expected experience marker: {marker}")
@@ -45,4 +48,11 @@ if "Repository:WorkshopPublisherKey" in html or "X-Workshop-Publisher-Key" in ht
     raise SystemExit("Pages entry point must not contain publisher credential names or write credentials.")
 
 output.mkdir(parents=True, exist_ok=True)
-print("MicroBundleRepository Pages source validation passed.")
+rendered_html = output / "index.html"
+if not rendered_html.is_file() or rendered_html.stat().st_size == 0:
+    raise SystemExit("assembled Pages artifact is missing index.html")
+rendered = rendered_html.read_text(encoding="utf-8")
+for marker in ("JAZZ HANDS", "👐", "https://trentbest.github.io/StoryBuilder/"):
+    if marker not in rendered:
+        raise SystemExit(f"assembled Pages artifact is missing shared StoryBuilder handshake marker: {marker}")
+print("MicroBundleRepository Pages source and shared Jazz Hands artifact validation passed.")
