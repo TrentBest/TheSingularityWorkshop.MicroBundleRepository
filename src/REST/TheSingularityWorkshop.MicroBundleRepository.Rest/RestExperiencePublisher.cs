@@ -42,6 +42,9 @@ public sealed class RestExperiencePublisher
         ArgumentNullException.ThrowIfNull(artifact);
 
         var address = artifact.Address;
+        if (!IsValidAddress(address))
+            throw new ArgumentException("The Experience artifact address is invalid.", nameof(artifact));
+
         var dto = new ExperienceArtifactWriteDto(
             address.ExperienceId,
             address.Version,
@@ -72,7 +75,7 @@ public sealed class RestExperiencePublisher
     {
         ArgumentNullException.ThrowIfNull(publication);
         var address = publication.Address;
-        if (address.ExperienceId == 0)
+        if (!IsValidAddress(address))
             throw new ArgumentException("The Experience publication address is invalid.", nameof(publication));
 
         var dto = new ExperiencePublicationWriteDto(address.Version, address.ContentHash);
@@ -112,6 +115,15 @@ public sealed class RestExperiencePublisher
         if (await _reader.GetPublishedAddressAsync(experienceId, cancellationToken) is not null)
             throw new InvalidDataException("The repository still reports a publication after unpublishing the Experience.");
     }
+
+    private static bool IsValidAddress(ExperienceArtifactAddress address) =>
+        address.ExperienceId != 0 &&
+        !string.IsNullOrWhiteSpace(address.Version) &&
+        !address.Version.Contains('/') &&
+        !address.Version.Contains('\\') &&
+        address.ContentHash is { Length: 64 } &&
+        string.Equals(address.ContentHash, address.ContentHash.ToLowerInvariant(), StringComparison.Ordinal) &&
+        address.ContentHash.All(Uri.IsHexDigit);
 
     private Dictionary<string, string>? CreateWriteHeaders() =>
         _writeApiKey is null
