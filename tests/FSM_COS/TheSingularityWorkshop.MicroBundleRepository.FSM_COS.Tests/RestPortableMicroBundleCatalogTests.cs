@@ -116,7 +116,89 @@ public sealed class RestPortableMicroBundleCatalogTests
         Assert.Null(catalog.Bindings);
     }
 
-    private sealed class FixedPortableMaterializer(string hash, bool returnMismatchedIdentity = false) : IPortableMicroBundleArtifactMaterializer
+
+    [Fact]
+    public async Task PreloadClosureAsync_handles_a_dependency_cycle_without_retraversing_or_publishing_partial_bindings()
+    {
+        var bytes = new byte[] { 1, 2, 3, 4 };
+        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var transport = new ArtifactTransport(bytes, hash);
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var catalog = new RestPortableMicroBundleCatalog(
+            repository,
+            new FixedPortableMaterializer(hash, dependencyCyclesToRoot: true),
+            new PlatformMicroBundleSlotIndex(new InMemorySlotStore()));
+        var root = new PortableMicroBundleReference(
+            "workshop:portable/materializer-fixture",
+            "2.1.0",
+            hash);
+
+        var bindings = await catalog.PreloadClosureAsync([root]);
+
+        Assert.Equal(2, bindings.Bindings.Count);
+        Assert.True(catalog.TryResolveDomainId(root.Ontology, out var rootDomainId));
+        Assert.Equal(987655UL, rootDomainId);
+        Assert.True(catalog.TryResolveDomainId("workshop:portable/dependency-fixture", out var dependencyDomainId));
+        Assert.Equal(987656UL, dependencyDomainId);
+        Assert.Equal(6, transport.RequestCount);
+    }
+
+    [Fact]
+    public async Task PreloadClosureAsync_missing_transitive_artifact_bytes_does_not_publish_partial_bindings()
+    {
+        var bytes = new byte[] { 1, 2, 3, 4 };
+        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var transport = new ArtifactTransport(bytes, hash, missingArtifactStorageId: 701UL);
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var catalog = new RestPortableMicroBundleCatalog(
+            repository,
+            new FixedPortableMaterializer(hash),
+            new PlatformMicroBundleSlotIndex(new InMemorySlotStore()));
+        var root = new PortableMicroBundleReference(
+            "workshop:portable/materializer-fixture",
+            "2.1.0",
+            hash);
+
+        var error = await Assert.ThrowsAsync<InvalidDataException>(
+            () => catalog.PreloadClosureAsync([root]));
+
+        Assert.Contains("identity binding points to a missing artifact", error.Message);
+        Assert.Equal(5, transport.RequestCount);
+        Assert.Null(catalog.Bindings);
+        Assert.False(catalog.TryResolveDomainId(root.Ontology, out _));
+        Assert.False(catalog.TryResolve(987655UL, out _));
+    }
+
+    [Fact]
+    public async Task PreloadClosureAsync_rejects_runtime_dependency_projection_mismatch_before_publication()
+    {
+        var bytes = new byte[] { 1, 2, 3, 4 };
+        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var transport = new ArtifactTransport(bytes, hash);
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var catalog = new RestPortableMicroBundleCatalog(
+            repository,
+            new FixedPortableMaterializer(hash, mismatchDependencyConfiguration: true),
+            new PlatformMicroBundleSlotIndex(new InMemorySlotStore()));
+        var root = new PortableMicroBundleReference(
+            "workshop:portable/materializer-fixture",
+            "2.1.0",
+            hash);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => catalog.PreloadClosureAsync([root]));
+
+        Assert.Contains("runtime dependency request", error.Message);
+        Assert.Null(catalog.Bindings);
+        Assert.False(catalog.TryResolveDomainId(root.Ontology, out _));
+        Assert.False(catalog.TryResolve(987655UL, out _));
+    }
+
+    private sealed class FixedPortableMaterializer(
+        string hash,
+        bool returnMismatchedIdentity = false,
+        bool dependencyCyclesToRoot = false,
+        bool mismatchDependencyConfiguration = false) : IPortableMicroBundleArtifactMaterializer
     {
         public IPortableMicroBundle Materialize(
             MicroBundleArtifact artifact,
@@ -127,14 +209,18 @@ public sealed class RestPortableMicroBundleCatalogTests
 
             return expectedIdentity.Ontology switch
             {
-                "workshop:portable/materializer-fixture" => new CatalogRootBundle(hash, returnMismatchedIdentity),
-                "workshop:portable/dependency-fixture" => new CatalogDependencyBundle(),
+                "workshop:portable/materializer-fixture" => new CatalogRootBundle(
+                    hash, returnMismatchedIdentity, mismatchDependencyConfiguration),
+                "workshop:portable/dependency-fixture" => new CatalogDependencyBundle(hash, dependencyCyclesToRoot),
                 _ => throw new InvalidOperationException("Unknown test portable identity.")
             };
         }
     }
 
-    private sealed class CatalogRootBundle(string hash, bool returnMismatchedIdentity = false) : IPortableMicroBundle
+    private sealed class CatalogRootBundle(
+        string hash,
+        bool returnMismatchedIdentity = false,
+        bool mismatchDependencyConfiguration = false) : IPortableMicroBundle
     {
         private static readonly byte[] Configuration = [4, 8, 15, 16, 23, 42];
 
@@ -158,23 +244,48 @@ public sealed class RestPortableMicroBundleCatalogTests
         public IReadOnlyList<MicroBundleDependencyRequest> Dependencies { get; } =
             Array.AsReadOnly(new[]
             {
-                MicroBundleDependencyRequest.Pinned(987656, "3.0.0", Configuration)
+                MicroBundleDependencyRequest.Pinned(
+                    987656,
+                    "3.0.0",
+                    mismatchDependencyConfiguration ? new byte[] { 0 } : Configuration)
             });
 
         public void Load(IMicroBundleLoadContext context) { }
         public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
     }
 
-    private sealed class CatalogDependencyBundle : IPortableMicroBundle
+    private sealed class CatalogDependencyBundle(string hash, bool dependencyCyclesToRoot) : IPortableMicroBundle
     {
-        public MicroBundleDescriptor Descriptor { get; } = new(987656, "3.0.0");
+        private static readonly byte[] Configuration = [4, 8, 15, 16, 23, 42];
+
+        public MicroBundleDescriptor Descriptor { get; } = new(
+            987656,
+            "3.0.0",
+            dependencyCyclesToRoot
+                ? [MicroBundleDependency.Pinned(987655, "2.1.0")]
+                : Array.Empty<MicroBundleDependency>());
         public ulong Id => Descriptor.Id;
         public PortableMicroBundleReference PortableIdentity { get; } =
             new("workshop:portable/dependency-fixture", "3.0.0");
         public IReadOnlyList<PortableMicroBundleDependency> PortableDependencies { get; } =
-            Array.Empty<PortableMicroBundleDependency>();
+            dependencyCyclesToRoot
+                ? Array.AsReadOnly(new[]
+                {
+                    new PortableMicroBundleDependency(
+                        new PortableMicroBundleReference(
+                            "workshop:portable/materializer-fixture",
+                            "2.1.0",
+                            hash),
+                        Configuration)
+                })
+                : Array.Empty<PortableMicroBundleDependency>();
         public IReadOnlyList<MicroBundleDependencyRequest> Dependencies { get; } =
-            Array.Empty<MicroBundleDependencyRequest>();
+            dependencyCyclesToRoot
+                ? Array.AsReadOnly(new[]
+                {
+                    MicroBundleDependencyRequest.Pinned(987655, "2.1.0", Configuration)
+                })
+                : Array.Empty<MicroBundleDependencyRequest>();
 
         public void Load(IMicroBundleLoadContext context) { }
         public bool Arbitrate(IMicroBundleArbitrationContext context, int roundIndex) => false;
@@ -183,7 +294,8 @@ public sealed class RestPortableMicroBundleCatalogTests
     private sealed class ArtifactTransport(
         byte[] bytes,
         string hash,
-        Action<int>? afterRequest = null) : IRestTransport
+        Action<int>? afterRequest = null,
+        ulong? missingArtifactStorageId = null) : IRestTransport
     {
         public int RequestCount { get; private set; }
 
@@ -214,6 +326,13 @@ public sealed class RestPortableMicroBundleCatalogTests
                 var segments = request.Uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries);
                 var storageId = ulong.Parse(segments[^3], System.Globalization.CultureInfo.InvariantCulture);
                 var version = Uri.UnescapeDataString(segments[^2]);
+                if (missingArtifactStorageId == storageId)
+                    return Task.FromResult(new RestResponse(
+                        404,
+                        "Not Found",
+                        new Dictionary<string, string>(),
+                        string.Empty));
+
                 return Task.FromResult(Ok(JsonSerializer.Serialize(new
                 {
                     bundleId = storageId,
