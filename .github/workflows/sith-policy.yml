@@ -182,5 +182,6 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
           if [[ "$status" != "COMPLIANT" ]]; then
-            echo "::warning::Sith Policy is $status. Development validation continues; package publication and Pages deployment are independently fail-closed by their manual publication-gate jobs."
+            echo "::error::Sith Policy requires exactly master and development; status is $status. This report is independent of development validation; publication and deployment are separately gated."
+            exit 1
           fi
