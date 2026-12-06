@@ -226,6 +226,77 @@ public sealed class ExperienceEndpointTests
         Assert.NotNull(await repository.GetAsync(Address));
     }
 
+    [Fact]
+    public async Task LocalMode_StoresPublishesAndRetrievesExperienceArtifacts()
+    {
+        var root = Path.Combine(Path.GetTempPath(), "mbrepo-local-experience-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(root);
+        try
+        {
+            using var factory = new LocalModeRestHostFactory(root);
+            using var client = factory.CreateClient();
+            client.DefaultRequestHeaders.Add("X-Workshop-Publisher-Key", "local-test-key");
+
+            var content = "local Experience artifact"u8.ToArray();
+            var hash = Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant();
+            const ulong experienceId = 4201;
+            const string version = "1.0.0";
+
+            var stored = await client.PutAsJsonAsync(
+                $"/api/experiences/{experienceId}/{version}/{hash}",
+                new ExperienceArtifactWriteDto(experienceId, version, hash, Convert.ToBase64String(content)));
+            Assert.Equal(HttpStatusCode.NoContent, stored.StatusCode);
+
+            var published = await client.PutAsJsonAsync(
+                $"/api/experiences/{experienceId}/publication",
+                new ExperiencePublicationWriteDto(version, hash));
+            Assert.Equal(HttpStatusCode.OK, published.StatusCode);
+
+            var publication = await client.GetAsync($"/api/experiences/{experienceId}/publication");
+            Assert.Equal(HttpStatusCode.OK, publication.StatusCode);
+            using (var json = JsonDocument.Parse(await publication.Content.ReadAsStringAsync()))
+            {
+                Assert.Equal(experienceId, json.RootElement.GetProperty("experienceId").GetUInt64());
+                Assert.Equal(version, json.RootElement.GetProperty("version").GetString());
+                Assert.Equal(hash, json.RootElement.GetProperty("contentHash").GetString());
+            }
+
+            var retrieved = await client.GetAsync($"/api/experiences/{experienceId}/{version}/{hash}");
+            Assert.Equal(HttpStatusCode.OK, retrieved.StatusCode);
+            using (var json = JsonDocument.Parse(await retrieved.Content.ReadAsStringAsync()))
+            {
+                var actual = Convert.FromBase64String(json.RootElement.GetProperty("contentBase64").GetString()!);
+                Assert.Equal(content, actual);
+            }
+
+            var unpublished = await client.DeleteAsync($"/api/experiences/{experienceId}/publication");
+            Assert.Equal(HttpStatusCode.NoContent, unpublished.StatusCode);
+
+            // Removing the mutable publication pointer must not remove immutable bytes.
+            var retained = await client.GetAsync($"/api/experiences/{experienceId}/{version}/{hash}");
+            Assert.Equal(HttpStatusCode.OK, retained.StatusCode);
+        }
+        finally
+        {
+            if (Directory.Exists(root))
+                Directory.Delete(root, recursive: true);
+        }
+    }
+
+    private sealed class LocalModeRestHostFactory(string root) : WebApplicationFactory<Program>
+    {
+        protected override void ConfigureWebHost(IWebHostBuilder builder)
+        {
+            builder.ConfigureAppConfiguration((_, configuration) =>
+                configuration.AddInMemoryCollection(new Dictionary<string, string?>
+                {
+                    ["Repository:Mode"] = "Local",
+                    ["Repository:LocalRoot"] = root,
+                    ["Repository:WorkshopPublisherKey"] = "local-test-key"
+                }));
+        }
+    }
+
     private sealed class RestHostFactory(
         IExperienceCatalog? catalog,
         IExperienceRepository? repository,
