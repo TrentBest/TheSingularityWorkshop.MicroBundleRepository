@@ -1,8 +1,8 @@
 # REST package release readiness
 
-> **Current development checkpoint: 2026-11-20.** The portable identity / REST authorization / publisher CLI stack is integrated into canonical `development` through PR #39, #40, and #41. Merge commits: #39 `85a6be638edcff576508ec856a7a6003c2c4ca64`; #40 `cb211d3585d0253b79f60f31291864cba1a8307d`; #41 `a25c272195d329d912f6e31926eb79b34e779b5a`.
+> **Current development checkpoint: 2026-12-06.** The portable identity / REST authorization / publisher CLI stack remains integrated into canonical `development` through PR #39, #40, and #41. Current active work also includes filesystem-backed Experience storage in Local REST mode and the explicit pre-publication Sith gate.
 
-**Current assessment: approximately 80% implementation/release readiness — not release-ready.** The repository now has integrated durable portable-revision bindings, Workshop-authenticated REST mutations, and a verified identity-aware publisher CLI. The remaining work is cross-repository runtime identity proof, clean external package-consumer validation, production Azure/deployment evidence, Sith compliance, and first-release preparation.
+**Current assessment: not release-ready.** Daily development, build/test, package verification, Pages artifact assembly, and source integration continue independently of Sith compliance. The remaining work is cross-repository runtime identity proof, clean external package-consumer validation, production Azure/deployment evidence, assembly isolation, and first-release preparation. Sith is required only at the publication/deployment boundary.
 
 ## Integrated implementation and verification
 
@@ -19,7 +19,7 @@
 | Post-merge standard build/test | [Build and Test #44876122487](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/44876122487): **154/154 tests passed** on the new FSM_COS integration checkpoint. | Passed |
 | Post-merge source integration | Same workflow: **156/156 source-integrated tests passed**, including the current MicroBundleDomain/FSM source integration path. | Passed |
 | Post-merge package verification | [Package #44876122493](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/44876122493): verification, build, tests, and Core/Azure/REST/FSM_COS integration package packing passed. Publish job was skipped; **no NuGet package was published**. | Passed; publication skipped |
-| Branch policy | Live repository has 15 branches, not exactly `master` + `development`. | Blocking Sith policy violation |
+| Branch policy | Live inventory has 8 branches: `development`, `master`, and six historical branches. Four are candidates for owner deletion; two remain pending unique-content decisions. | Pre-publication gate only; does not block development validation |
 
 The standard test matrix is Core 43, FSM_COS integration 10, Local 26, Azure 29, REST client 14, REST Host 26, and CLI 6. The source-integrated matrix is Core 43, FSM_COS integration 12, Local 26, Azure 29, REST client 14, REST Host 26, and CLI 6. Azure identity integration tests use Azurite; they do not establish a live production-account migration or mixed-version writer safety.
 
@@ -45,14 +45,14 @@ The package-based build consumes published `MicroBundleDomain 1.0.1`, `FSM_REST 
 3. **Complete live Azure operational validation.** Azurite covers deterministic integration behavior, not production storage migration. Quiesce or migrate older Azure writers before enabling concurrent writes under the new reservation protocol.
 4. **Complete deployment security/operations proof.** Verify trusted CORS origins, request-size enforcement (including chunked requests), secret provisioning/rotation, and failure behavior in the actual deployment configuration. CORS is not authorization.
 5. **Finalize assembly isolation and dependency resolution.** The initial `AssemblyMicroBundleArtifactMaterializer` loads into the default .NET load context. Before production use with multiple bundle revisions or private dependencies, define per-Experience isolation, dependency resolution, and unload policy. Materialization executes code in-process; only trusted publisher artifacts may be loaded.
-6. **Satisfy Sith branch policy.** Reduce the live inventory from 15 branches to exactly `master` + `development`. The current [branch audit](BRANCH_RECONCILIATION.md) identifies seven refs ready for owner deletion; deleting them would leave eight branches, so six additional surplus refs still need reconciliation. Preserve all other unique work.
+6. **Satisfy Sith branch policy before publication.** Reduce the live inventory from 8 branches to exactly `master` + `development`. The current [branch audit](BRANCH_RECONCILIATION.md) identifies four owner-deletion candidates and two branches retained pending unique-content decisions. The owner performs any branch deletion. This gate does not block development, integration, build/test, package verification, or Pages artifact validation.
 7. **Prepare the first release correctly.** Finalize package versions, align the release branch according to the repository's package-aware release policy, run final exact-head build/test/pack, and obtain explicit owner authorization before any NuGet publication.
 
 ## Current disposition
 
-**Implementation and the separate FSM_COS adapter are integrated; post-integration CI and package packing are green; the repository is not release-ready.** The next critical engineering work is to complete the Domain/FSM_COS identity mapping proof, clean external consumer test, and assembly isolation policy. The operational/release gates remain open.
+**Implementation and the separate FSM_COS adapter are integrated; the repository is not release-ready.** The Local REST host now registers filesystem-backed Experience artifact and publication stores, with a host lifecycle test added for upload → publish → lookup → retrieve → unpublish → retained bytes. Exact-head CI is pending for that change. The next critical engineering work is to complete the Domain/FSM_COS identity mapping proof, clean external consumer test, live Azure proof, and assembly isolation policy. The Sith branch check is reserved for publication/deployment.
 
-**Release controls:** no NuGet publication, release, deployment, branch deletion, or `master` rewrite has been performed. The publish job remains skipped until the owner explicitly authorizes publication.
+**Release controls:** no NuGet publication, release, deployment, branch deletion, or `master` rewrite has been performed. Package publication remains hard-disabled. If enabled later, its `sith-publication-gate` runs only for an explicit manual publish request and must pass before publishing. The Pages deploy job likewise requires its explicit manual dispatch, build, CiAi contract validation, and Sith publication gate.
 
 ---
 
@@ -217,7 +217,7 @@ REST must expose distinguishable outcomes for unpublished/not found, malformed a
 
 ## 6. Release gate
 
-The REST package is releasable only when all required items above are either completed with linked evidence or explicitly declared out of scope with a documented consumer-compatible decision. At present, Experience publication/retrieval endpoints and initial host tests exist, and current-head CI is green; expanded failure-path coverage, deterministic dependency hash resolution, deployment-level security/limit verification, live Azure proof, end-to-end composition/activation, and exact release-candidate compatibility are **open**.
+The REST package is releasable only when all required items above are either completed with linked evidence or explicitly declared out of scope with a documented consumer-compatible decision. Experience publication/retrieval endpoints and the Local filesystem lifecycle test now exist in source; exact-head CI for the newest change is pending. Expanded failure-path coverage, deterministic dependency hash resolution, deployment-level security/limit verification, live Azure proof, end-to-end composition/activation, exact release-candidate compatibility, and the final Sith publication gate are **open**.
 
 Related tracking: [issue #22 — immutable Experience retrieval through REST](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/22), [issue #10 — published Experience browsing](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/10), [issue #9 — first vertical slice](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/9), [issue #16 — inventory/ontology coverage/placement](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/16), and [issue #20 — zeroth Moniker](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/20).
 
