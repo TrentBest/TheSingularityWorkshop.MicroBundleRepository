@@ -3,10 +3,16 @@
 # The Singularity Workshop — MicroBundle Repository
 
 
+[![Build and Test](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/build.yml/badge.svg?branch=development)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/build.yml)
+[![Package Verification](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/package.yml/badge.svg?branch=development)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/package.yml)
+[![CiAi Observation](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/ciai-observe.yml/badge.svg?branch=development)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/ciai-observe.yml)
+[![Pages Build](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/pages.yml/badge.svg?branch=development)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/pages.yml)
 [![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/sith-policy.yml)
 > **The durable artifact-delivery boundary for versioned MicroBundles.**
 
 The repository locates and delivers verified MicroBundle artifacts; it is not the composition engine, arbitration engine, Experience host, or GUI.
+
+> **Pages experience candidate:** [Open the cinematic site source](site/index.html) · [Inspect the manually gated Pages workflow](.github/workflows/pages.yml). The site is not yet published; ordinary pushes and pull requests only build and validate.
 
 ```mermaid
 flowchart TD
