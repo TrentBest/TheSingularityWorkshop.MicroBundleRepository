@@ -186,7 +186,21 @@ public sealed class FileSystemMicroBundleIdentityRepository : IMicroBundleIdenti
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            File.Move(temporary, path, overwrite: true);
+
+            // Content-addressed paths are write-once. A repeated write is idempotent
+            // only when the bytes already stored at this address are exactly equal.
+            try
+            {
+                File.Move(temporary, path, overwrite: false);
+            }
+            catch (IOException exception) when (File.Exists(path))
+            {
+                var existingBytes = await File.ReadAllBytesAsync(path, cancellationToken);
+                if (!existingBytes.AsSpan().SequenceEqual(artifact.Content.Span))
+                    throw new InvalidDataException(
+                        "An existing artifact at the requested content address contains different bytes.",
+                        exception);
+            }
         }
         finally
         {
