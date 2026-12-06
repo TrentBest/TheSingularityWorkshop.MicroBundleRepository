@@ -88,9 +88,32 @@ jobs:
     with:
       ciai-ref: e46c2b22676fcf0f04e6b832931d4f5ae4d92509
 
+
+  sith-publication-gate:
+    name: Require the canonical branch pair before deployment
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    steps:
+      - name: Verify exactly development and master exist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -t branches < <(gh api --paginate "repos/$GH_REPO/branches?per_page=100" --jq '.[].name' | sort -u)
+          if [[ "${#branches[@]}" -ne 2 || "${branches[0]}" != "development" || "${branches[1]}" != "master" ]]; then
+            printf '::error::Deployment requires exactly development and master; found: %s\n' "${branches[*]:-none}"
+            exit 1
+          fi
+          echo "PASS: publication branch policy is satisfied."
+
+
   deploy:
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
-    needs: [build, ciai-repository-contract]
+    needs: [build, ciai-repository-contract, sith-publication-gate]
     permissions:
       pages: write
       id-token: write
