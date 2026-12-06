@@ -70,7 +70,7 @@ Until that decision is made, WebPage must not guess hashes, select an arbitrary 
 - FSM_COS owns dependency closure, arbitration, composition and candidate activation.
 - WebPage owns selection, retrieval orchestration, cache/recovery UX and requesting composition.
 - SHA-256 proves byte identity, not publisher authenticity.
-- **Current mutation contract:** every MicroBundle and Experience mutation requires `Repository:WorkshopPublisherKey` through `X-Workshop-Publisher-Key`; missing server configuration returns 503 and missing/incorrect caller credentials return 401. The former `Repository:WriteApiKey` / `X-Repository-Write-Key` contract and optional `writeApiKey` REST-client argument are retired. CORS remains opt-in through `Repository:AllowedCorsOrigins`; CORS is not authorization. See the current [REST release checklist](../REST_RELEASE_READINESS.md).
+- **Current mutation contract:** every MicroBundle and Experience mutation requires `Repository:WorkshopPublisherKey` through `X-Workshop-Publisher-Key`; missing server configuration returns 503 and missing/incorrect caller credentials return 401. The former `Repository:WriteApiKey` / `X-Repository-Write-Key` contract is retired. The REST client retains the legacy constructor parameter name `writeApiKey` for source compatibility, but its value is sent only as `X-Workshop-Publisher-Key` and must be a Workshop-issued publisher credential; it is not a generic repository write key. CORS remains opt-in through `Repository:AllowedCorsOrigins`; CORS is not authorization. See the current [REST release checklist](../REST_RELEASE_READINESS.md).
 
 ## Required validation before WebPage integration is called complete
 
