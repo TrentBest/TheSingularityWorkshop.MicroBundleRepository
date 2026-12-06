@@ -29,6 +29,18 @@ for key in ("purpose", "ownership", "beats", "proof", "interactionMode", "contro
     if key not in destination:
         raise SystemExit(f"destination declaration is missing {key!r}")
 
+if not any("Local read-through cache repairs a corrupt cache entry" in item.get("claim", "")
+           for item in destination["proof"]):
+    raise SystemExit("destination declaration is missing the verified cache-repair proof")
+
+constructor_handoff = next(
+    (item for item in destination["handoffs"]
+     if item.get("repository") == "TrentBest/ConstructorBots"),
+    None,
+)
+if constructor_handoff is None or "RTS construction-simulation domain" not in constructor_handoff.get("reason", ""):
+    raise SystemExit("ConstructorBots handoff must retain its separate RTS domain boundary")
+
 html = (source / "index.html").read_text(encoding="utf-8")
 for marker in (
     "MicroBundleRepository",
@@ -44,9 +56,14 @@ for marker in (
     "RestExperienceClient",
     "Upload → publish → retrieve → unpublish → retain bytes",
     "https://github.com/TrentBest/ConstructorBots",
+    "Corrupt cache repair",
+    "RTS construction-simulation domain",
 ):
     if marker not in html:
         raise SystemExit(f"Pages entry point is missing expected experience marker: {marker}")
+
+if "exact-head CI is pending" in html:
+    raise SystemExit("Pages entry point contains stale Experience lifecycle CI status.")
 
 if "Repository:WorkshopPublisherKey" in html or "X-Workshop-Publisher-Key" in html:
     raise SystemExit("Pages entry point must not contain publisher credential names or write credentials.")
