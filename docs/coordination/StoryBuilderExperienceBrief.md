@@ -1,6 +1,6 @@
 # MicroBundleRepository — StoryBuilder Pages Experience Brief
 
-**Status:** candidate brief for StoryBuilder review; not an implemented Pages experience  
+**Status:** candidate Pages implementation on development; awaiting StoryBuilder review and exact-head CI; not published  
 **Repository owner:** MicroBundleRepository  
 **Narrative/design coordinator:** StoryBuilder  
 **Technical truth and evidence owner:** MicroBundleRepository  
@@ -12,7 +12,7 @@
 - **Purpose:** Store, resolve, verify, and deliver immutable, versioned MicroBundle artifacts while keeping repository storage identity separate from portable capability identity and runtime composition.
 - **Visitor:** A Workshop creator, capability author, integrator, or technically curious visitor.
 - **After the opening:** The visitor should understand that a MicroBundle is a versioned artifact; its portable identity is canonical ontology + exact version + SHA-256; Repository maps that identity to a private storage address and verifies the bytes; FSM_COS—not Repository—owns dependency closure and composition.
-- **Primary destination:** Not yet implemented or published.
+- **Primary destination:** Repository-owned GitHub Pages destination; not yet deployed or publicly verified.
 - **Return path:** A shared Workshop destination/atlas handoff, to be implemented with StoryBuilder's navigation contract.
 
 ## Opening cinematic — proposed 20–45 second sequence
@@ -31,7 +31,7 @@
 
 - **Primary mode:** Domain-specific instrument / guided artifact dossier.
 - **Why not FPS/RPG:** The domain is immutable artifact delivery, identity reconciliation, storage integrity, and trust boundaries. First-person movement or click-to-move would add spectacle without making the implementation easier to understand.
-- **Proposed controls:** Select an identity field, inspect a verification trace, expand the repository/composition boundary, and follow evidence links to source, tests, and workflow runs.
+- **Implemented opening controls:** Next/Previous scene, Skip / Explore now, Replay, keyboard navigation, and a visible evidence console. Interactive identity/verification inspection remains a planned extension.
 - **Data rule:** Any interactive artifact or verification trace must be backed by a real, read-only fixture or an actual repository endpoint. Static sample values must be labelled illustrative; the public site must never expose publisher credentials or imply anonymous write access.
 
 ## Technical truth and evidence
@@ -58,9 +58,9 @@
 
 ## Pages delivery boundary
 
-There is currently no MicroBundleRepository Pages workflow or published Pages experience on development. This brief is a coordination artifact, not evidence of a site, artifact build, deployment, or public route.
+A repository-owned static site and Pages workflow now exist on development. Pushes and pull requests build and validate the static artifact, include the CiAi manifest/progress declarations, and stamp exact source SHA plus Actions run/attempt provenance. The workflow calls the pinned CiAi repository-contract validator and uses the pinned CiAi Pages deployer only for a manual dispatch on development with deploy=true.
 
-The intended path is repository-owned static site content and build validation, with CiAi's approved reusable deployment workflow invoked only through an explicit human-authorized manual dispatch. Pull requests and ordinary pushes must never deploy. Do not add credentials, secrets, autonomous publication, or a deployment side effect as part of the Pages build.
+No deployment has occurred and no public route is claimed. Ordinary pushes and pull requests cannot deploy. The workflow must be available on the repository's default branch before GitHub's workflow_dispatch interface can be used for the development ref; no merge to master is authorized by this brief. No credentials or secrets are required for static build validation.
 
 ## Acceptance before promotion
 
@@ -70,8 +70,9 @@ The intended path is repository-owned static site content and build validation, 
 - [ ] The visitor can inspect real source-backed evidence without exposing write credentials.
 - [ ] Illustrative fixtures are visibly distinguished from live repository data.
 - [ ] A responsive, keyboard-accessible instrument works at desktop and narrow widths.
-- [ ] Pages build provenance identifies the exact source SHA and Actions run.
+- [x] Pages build provenance is generated with exact source SHA, workflow, run ID, and attempt (CI validation pending).
+- [ ] StoryBuilder accepts the destination and shared handoff grammar.
 - [ ] Exact-revision build/test and Pages artifact validation pass.
 - [ ] Deployment is separately authorized; public route and runtime behavior are independently observed.
 
-**Promotion:** Candidate only. No Pages site, deployment, publication, or live browser-backed repository interaction is claimed.
+**Promotion:** Candidate only. Site source and manually gated build/deployment workflow exist on development; no Pages deployment, publication, or live browser-backed repository interaction is claimed.
