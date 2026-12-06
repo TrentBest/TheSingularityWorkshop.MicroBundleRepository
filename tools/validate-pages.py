@@ -43,6 +43,7 @@ for marker in (
     "RestExperiencePublisher",
     "RestExperienceClient",
     "Upload → publish → retrieve → unpublish → retain bytes",
+    "https://github.com/TrentBest/ConstructorBots",
 ):
     if marker not in html:
         raise SystemExit(f"Pages entry point is missing expected experience marker: {marker}")
