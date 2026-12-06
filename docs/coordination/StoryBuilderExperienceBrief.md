@@ -1,6 +1,6 @@
 # MicroBundleRepository — StoryBuilder Pages Experience Brief
 
-**Status:** candidate Pages implementation on development; awaiting StoryBuilder review and exact-head CI; not published  
+**Status:** candidate Pages implementation on development; exact-head Build/Test, Package, CiAi observation, and Pages artifact/contract validation passed at `93645709610ef3d3457abab6d59f25b884e89a61`; StoryBuilder review and deployment authorization remain open  
 **Repository owner:** MicroBundleRepository  
 **Narrative/design coordinator:** StoryBuilder  
 **Technical truth and evidence owner:** MicroBundleRepository  
@@ -41,7 +41,7 @@
 | Portable artifact revision is canonical ontology + exact version + SHA-256 | Implemented | [Identity reconciliation](../IDENTITY_RECONCILIATION.md) |
 | Repository-local numeric storage handles are private and are not portable identity | Implemented | [Identity reconciliation](../IDENTITY_RECONCILIATION.md) |
 | REST mutation requires the Workshop publisher credential and fails closed when it is not configured | Implemented | REST host Program.cs; host authorization tests |
-| Typed REST producer uploads opaque Experience bytes and verifies exact artifact/publication readback | Implemented in source; exact-head CI pending | [RestExperiencePublisher](../../src/REST/TheSingularityWorkshop.MicroBundleRepository.Rest/RestExperiencePublisher.cs), [publisher tests](../../tests/REST/TheSingularityWorkshop.MicroBundleRepository.Rest.Tests/RestExperiencePublisherTests.cs) |
+| Typed REST producer uploads opaque Experience bytes and verifies exact artifact/publication readback | Implemented and exact-head verified by Build/Test #762 and Package #750 at `93645709610ef3d3457abab6d59f25b884e89a61` | [RestExperiencePublisher](../../src/REST/TheSingularityWorkshop.MicroBundleRepository.Rest/RestExperiencePublisher.cs), [publisher tests](../../tests/REST/TheSingularityWorkshop.MicroBundleRepository.Rest.Tests/RestExperiencePublisherTests.cs) |
 | Filesystem and Azure adapters implement the repository artifact contract | Implemented in source; live Azure proof remains separate | Core, Local, and Azure projects/tests |
 | Additive FSM_COS source integration resolves digest-pinned portable closure and validates the materialized identity and dependency projection before publishing its in-memory catalog generation | Implemented in source; exact-head CI evidence must be linked per revision | [Portable catalog](../../src/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS/RestPortableMicroBundleCatalog.cs), [tests](../../tests/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS.Tests/RestPortableMicroBundleCatalogTests.cs) |
 | A published Experience can be retrieved and activated end-to-end by a host | Planned / unproven | Tracked cross-repository work; do not portray as complete |
@@ -72,9 +72,9 @@ No deployment has occurred and no public route is claimed. Ordinary pushes and p
 - [ ] The visitor can inspect real source-backed evidence without exposing write credentials.
 - [ ] Illustrative fixtures are visibly distinguished from live repository data.
 - [ ] A responsive, keyboard-accessible instrument works at desktop and narrow widths.
-- [x] Pages build provenance is generated with exact source SHA, workflow, run ID, and attempt (CI validation pending).
+- [x] Pages build provenance is generated with exact source SHA, workflow, run ID, and attempt; Pages artifact and pinned CiAi contract validation passed in run #61.
 - [ ] StoryBuilder accepts the destination and shared handoff grammar.
-- [ ] Exact-revision build/test and Pages artifact validation pass.
+- [x] Exact-revision Build/Test #762, Package verification #750, CiAi observation #298, and Pages artifact/contract validation #61 passed at `93645709610ef3d3457abab6d59f25b884e89a61`.
 - [ ] Deployment is separately authorized; public route and runtime behavior are independently observed.
 
 **Promotion:** Candidate only. Site source and manually gated build/deployment workflow exist on development; no Pages deployment, publication, or live browser-backed repository interaction is claimed.
