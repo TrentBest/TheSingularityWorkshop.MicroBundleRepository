@@ -163,3 +163,5 @@ experiences/
 ```
 
 The repository stores opaque serialized bytes. It does not own IExperience, GUI behavior, MicroBundle execution, or composition policy. This keeps published Experience storage usable by WebForge and other hosts.
+
+The REST package separates the read-only `RestExperienceClient` from the typed `RestExperiencePublisher`. The publisher transports an existing `ExperienceArtifact`, sends the Workshop publisher credential, and verifies exact artifact and publication-pointer readback. It does not serialize, deserialize, or prescribe the Experience payload; that contract belongs to the producer/host.
