@@ -57,17 +57,17 @@
     },
     {
       "claim": "The additive portable FSM_COS catalog is source-integrated and requires digest pins.",
-      "classification": "implemented-source-only",
+      "classification": "implemented",
       "source": "src/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS/RestPortableMicroBundleCatalog.cs"
     },
     {
       "claim": "The typed Experience producer uploads opaque bytes with the Workshop credential and verifies exact artifact and publication-pointer readback.",
-      "classification": "implemented-source-only",
+      "classification": "implemented",
       "source": "src/REST/TheSingularityWorkshop.MicroBundleRepository.Rest/RestExperiencePublisher.cs"
     },
     {
       "claim": "Local REST mode exercises immutable Experience upload, publication lookup, retrieval, unpublish, and retained bytes.",
-      "classification": "implemented-source-only",
+      "classification": "implemented",
       "source": "tests/REST.Host/TheSingularityWorkshop.MicroBundleRepository.Rest.Host.Tests/ExperienceEndpointTests.cs"
     },
     {
