@@ -40,6 +40,9 @@ for marker in (
     "JAZZ HANDS",
     "👐",
     "https://trentbest.github.io/StoryBuilder/",
+    "RestExperiencePublisher",
+    "RestExperienceClient",
+    "Upload → publish → retrieve → unpublish → retain bytes",
 ):
     if marker not in html:
         raise SystemExit(f"Pages entry point is missing expected experience marker: {marker}")
@@ -52,7 +55,7 @@ rendered_html = output / "index.html"
 if not rendered_html.is_file() or rendered_html.stat().st_size == 0:
     raise SystemExit("assembled Pages artifact is missing index.html")
 rendered = rendered_html.read_text(encoding="utf-8")
-for marker in ("JAZZ HANDS", "👐", "https://trentbest.github.io/StoryBuilder/"):
+for marker in ("JAZZ HANDS", "👐", "https://trentbest.github.io/StoryBuilder/", "RestExperiencePublisher", "RestExperienceClient"):
     if marker not in rendered:
         raise SystemExit(f"assembled Pages artifact is missing shared StoryBuilder handshake marker: {marker}")
 print("MicroBundleRepository Pages source and shared Jazz Hands artifact validation passed.")
