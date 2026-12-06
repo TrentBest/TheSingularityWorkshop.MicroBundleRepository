@@ -1,0 +1,65 @@
+{
+  "schema": "ciai.progress.v1",
+  "repository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
+  "title": "MicroBundleRepository development",
+  "updatedUtc": "2026-12-06T19:40:00Z",
+  "method": "weighted-workstreams-v1",
+  "workstreams": [
+    {
+      "id": "artifact-contracts",
+      "label": "Artifact contracts and immutable identity",
+      "weight": 20,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    },
+    {
+      "id": "durable-storage",
+      "label": "Filesystem and Azure durability and integrity",
+      "weight": 15,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    },
+    {
+      "id": "rest-delivery",
+      "label": "REST delivery, authorization, and operational boundaries",
+      "weight": 15,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    },
+    {
+      "id": "portable-integration",
+      "label": "Portable MicroBundle identity and FSM_COS integration",
+      "weight": 20,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    },
+    {
+      "id": "experience-lifecycle",
+      "label": "Experience publication and host activation",
+      "weight": 10,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    },
+    {
+      "id": "pages-experience",
+      "label": "Cinematic Pages experience and StoryBuilder coordination",
+      "weight": 10,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    },
+    {
+      "id": "documentation-evidence",
+      "label": "Documentation, tests, and reproducible evidence",
+      "weight": 10,
+      "completionPercent": null,
+      "assessmentStatus": "not-assessed",
+      "evidence": []
+    }
+  ]
+}
