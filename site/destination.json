@@ -9,7 +9,7 @@
       "Capability semantics and dependency meaning",
       "Dependency closure and runtime composition",
       "Runtime execution",
-      "Experience authoring and host activation"
+      "Experience payload schema, serialization, and host activation"
     ]
   },
   "beats": [
@@ -61,6 +61,16 @@
       "source": "src/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS/RestPortableMicroBundleCatalog.cs"
     },
     {
+      "claim": "The typed Experience producer uploads opaque bytes with the Workshop credential and verifies exact artifact and publication-pointer readback.",
+      "classification": "implemented-source-only",
+      "source": "src/REST/TheSingularityWorkshop.MicroBundleRepository.Rest/RestExperiencePublisher.cs"
+    },
+    {
+      "claim": "Local REST mode exercises immutable Experience upload, publication lookup, retrieval, unpublish, and retained bytes.",
+      "classification": "implemented-source-only",
+      "source": "tests/REST.Host/TheSingularityWorkshop.MicroBundleRepository.Rest.Host.Tests/ExperienceEndpointTests.cs"
+    },
+    {
       "claim": "Published Experience retrieval through host activation is complete.",
       "classification": "not-claimed"
     }
@@ -97,6 +107,10 @@
     {
       "repository": "TrentBest/TheSingularityWorkshop.CiAi",
       "reason": "Exact-revision build evidence and explicitly authorized Pages deployment."
+    },
+    {
+      "repository": "TrentBest/ConstructorBots",
+      "reason": "Potential producer of opaque, versioned Experience artifacts; payload serialization and end-to-end host activation remain producer/consumer-owned and unverified."
     }
   ]
 }
