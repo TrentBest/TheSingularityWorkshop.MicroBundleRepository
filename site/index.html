@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d17">
+<meta name="description" content="Enter the MicroBundleRepository artifact intake instrument. Identity is the promise. Bytes are the evidence.">
+<title>MicroBundleRepository — Artifact Intake</title>
+<style>
+:root{color-scheme:dark;--bg:#080d17;--panel:#111c2b;--panel2:#17263a;--ink:#edf5ff;--muted:#9eb1c7;--line:#2b4057;--cyan:#78e4e7;--gold:#f4cb78;--violet:#b9a2ff;--red:#ff8f91;--green:#91ddb1}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+body{min-height:100svh;background:radial-gradient(ellipse at 28% 38%,#18334b 0,transparent 38rem),radial-gradient(ellipse at 90% 5%,#2a2042 0,transparent 30rem),var(--bg)}
+a{color:var(--cyan);text-underline-offset:3px}button,a{touch-action:manipulation}button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+.shell{min-height:100svh;max-width:1600px;margin:auto;padding:0 clamp(1rem,3vw,3.5rem);display:grid;grid-template-rows:auto 1fr auto}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.8rem 0;border-bottom:1px solid var(--line);color:var(--muted);font-size:.78rem}
+footer{border:0;border-top:1px solid var(--line)}.brand{font-weight:900;letter-spacing:.15em;color:var(--ink);text-transform:uppercase;text-decoration:none}.brand i{color:var(--cyan);font-style:normal}.nav{display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(300px,.65fr);gap:clamp(1.2rem,3vw,3rem);align-items:center;padding:clamp(1rem,3vh,2.5rem) 0;min-height:0}
+.stage{position:relative;min-height:590px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;border:1px solid #263d55;border-radius:1.4rem;background:linear-gradient(145deg,#0c1928dd,#0b1220f2);padding:clamp(1.2rem,3vw,3rem);isolation:isolate}
+.stage:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,transparent 49.9%,#7ce4e70d 50%,transparent 50.1%),linear-gradient(transparent 49.9%,#7ce4e70d 50%,transparent 50.1%);background-size:48px 48px;mask-image:linear-gradient(90deg,#000,transparent 90%)}
+.eyebrow{font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cyan);font-weight:900}.scene{display:none;animation:arrive .42s ease both}.scene.active{display:block}
+h1{font-size:clamp(2.6rem,6.2vw,6.2rem);line-height:.91;letter-spacing:-.065em;margin:.8rem 0 1.1rem;max-width:900px}h1 em{font-style:normal;color:var(--cyan)}h2{font-size:clamp(2rem,4vw,3.8rem);line-height:1;letter-spacing:-.05em;margin:.7rem 0 1rem}
+.lead{font-size:clamp(1.05rem,1.6vw,1.3rem);color:#c8d9e8;max-width:720px}.copy{color:var(--muted);max-width:720px}
+.actions{display:flex;flex-wrap:wrap;gap:.65rem;margin-top:1.5rem}.btn{appearance:none;border:1px solid var(--line);background:#14243a;color:var(--ink);border-radius:999px;padding:.68rem 1rem;font:inherit;font-size:.82rem;font-weight:800;text-decoration:none;cursor:pointer}.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#07131c}.btn:hover{border-color:var(--cyan)}
+.aside{display:grid;gap:.8rem;align-content:center}.console{border:1px solid var(--line);border-radius:1rem;background:linear-gradient(150deg,var(--panel2),var(--panel));padding:1rem 1.1rem}.console h3{margin:0 0 .65rem;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase}.console p{margin:.25rem 0;color:var(--muted);font-size:.8rem}
+.status-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}.status{border:1px solid var(--line);border-radius:.7rem;padding:.65rem;background:#0d1725}.status b{display:block;font-size:.76rem;margin-bottom:.3rem}.status img{display:block;max-width:100%;height:20px}.status a{font-size:.7rem;text-decoration:none}
+.trace{display:grid;grid-template-columns:1fr auto;gap:.45rem;padding:.42rem 0;border-bottom:1px solid #2b405766;font-size:.78rem}.trace:last-child{border:0}.trace span{color:var(--muted)}.trace b{font-variant-numeric:tabular-nums;color:var(--cyan)}
+.seal{width:min(45vw,310px);aspect-ratio:1;margin:1.2rem auto;position:relative;display:grid;place-items:center}.ring{position:absolute;inset:4%;border:1px solid #78e4e766;border-radius:50%;box-shadow:0 0 38px #78e4e722,inset 0 0 38px #78e4e711;animation:orbit 18s linear infinite}.ring:before,.ring:after{content:"";position:absolute;inset:12%;border:1px dashed #b9a2ff88;border-radius:50%}.ring:after{inset:25%;border-style:solid;border-color:#f4cb7888}.core{width:42%;aspect-ratio:1;border-radius:22%;transform:rotate(45deg);border:1px solid var(--cyan);background:linear-gradient(145deg,#78e4e733,#b9a2ff22);box-shadow:0 0 44px #78e4e744;display:grid;place-items:center}.core span{transform:rotate(-45deg);font-size:2.2rem;font-weight:900;color:var(--cyan)}
+.progress{display:flex;align-items:center;gap:.7rem;margin-top:1.4rem}.track{height:3px;background:var(--line);flex:1;border-radius:5px;overflow:hidden}.fill{height:100%;width:20%;background:var(--cyan);transition:width .3s}.count{min-width:3.5rem;text-align:right;font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.stepnav{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem}.dot{width:1.8rem;height:1.8rem;border:1px solid var(--line);border-radius:50%;background:transparent;color:var(--muted);font-size:.7rem;cursor:pointer}.dot[aria-current=true]{background:var(--cyan);color:#07131c;border-color:var(--cyan);font-weight:900}
+.identity{display:grid;grid-template-columns:1fr auto;gap:.4rem .8rem;border:1px solid var(--line);border-radius:.8rem;padding:.8rem;background:#0b1523;margin:1rem 0}.identity span{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}.identity strong{font-size:.75rem;text-align:right;overflow-wrap:anywhere}.disclaimer{color:var(--gold)!important;font-size:.7rem!important}
+.provenance{font-size:.68rem;color:var(--muted);overflow-wrap:anywhere}
+@keyframes arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}@keyframes orbit{to{transform:rotate(360deg)}}
+@media(max-width:900px){main{grid-template-columns:1fr;padding:1rem 0}.stage{min-height:470px}.aside{grid-template-columns:1fr 1fr}.status-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){header,footer{align-items:flex-start;flex-direction:column}.nav{gap:.7rem}.stage{min-height:460px;padding:1rem}.aside{grid-template-columns:1fr}.seal{width:min(55vw,220px)}h1{font-size:clamp(2.5rem,13vw,4.3rem)}.status-grid{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header>
+<a class="brand" href="./index.html">THE SINGULARITY WORKSHOP <i>/ MICRO BUNDLE REPOSITORY</i></a>
+<nav class="nav"><a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository">Source</a><a href="https://github.com/TrentBest/StoryBuilder/issues/26">Story grammar</a><button class="btn" id="replay" type="button">Replay ↺</button><button class="btn primary" id="skip" type="button">Skip / Explore now ↗</button></nav>
+</header>
+<main>
+<section class="stage" id="stage" tabindex="-1" aria-live="polite">
+<section class="scene active" data-title="Arrival">
+<div class="eyebrow">Artifact intake · 01 / Arrival</div>
+<div class="seal" aria-hidden="true"><div class="ring"></div><div class="core"><span>MB</span></div></div>
+<h1>Identity is the <em>promise.</em></h1>
+<p class="lead">Bytes are the evidence. Composition belongs to another system.</p>
+<p class="copy">A MicroBundle is not just a file in a folder. It is a versioned capability artifact with a portable identity, a verified byte sequence, and a deliberately bounded delivery path.</p>
+<div class="actions"><button class="btn primary next">Begin intake →</button></div>
+</section>
+<section class="scene" data-title="Identity">
+<div class="eyebrow">02 / Portable identity</div><h2>Seal the exact revision.</h2>
+<p class="lead">A portable MicroBundle revision is identified by three things: canonical ontology, exact version, and SHA-256.</p>
+<div class="identity"><span>Ontology</span><strong>canonical capability identifier</strong><span>Version</span><strong>exact pinned revision</strong><span>SHA-256</span><strong>digest of immutable bytes</strong></div>
+<p class="copy">The repository's numeric storage handle is private to that repository. It is not a portable capability name, a Domain runtime ID, or an FSM_COS platform slot.</p>
+<div class="actions"><button class="btn primary next">Verify the bytes →</button></div>
+</section>
+<section class="scene" data-title="Verification">
+<div class="eyebrow">03 / Integrity gate</div><h2>Trust the bytes—not the label.</h2>
+<p class="lead">The repository computes or verifies SHA-256 at the artifact boundary. A mismatch is a rejection, not a warning that can be waved through.</p>
+<p class="copy">A digest proves byte identity. It does not authenticate a publisher or grant permission to publish. Mutations require the Workshop publisher credential; the public read path does not grant write authority.</p>
+<div class="identity"><span>Expected</span><strong>SHA-256 pinned by the request</strong><span>Observed</span><strong>SHA-256 computed from bytes</strong><span>Decision</span><strong>match → deliver / mismatch → fail closed</strong></div>
+<div class="actions"><button class="btn primary next">Cross the boundary →</button></div>
+</section>
+<section class="scene" data-title="Composition">
+<div class="eyebrow">04 / Ownership handoff</div><h2>Delivery is not composition.</h2>
+<p class="lead">Repository retrieves and verifies. FSM_COS resolves dependency closure, assigns platform-local slots, validates composition, and assembles the runtime.</p>
+<p class="copy">MicroBundleDomain owns capability and dependency meaning. FSM_Execution owns runtime execution boundaries. The Repository does not discover semantic dependencies, arbitrate bundles, or activate an Experience.</p>
+<div class="actions"><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain">Inspect MicroBundleDomain ↗</a><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/issues/51">Inspect FSM_COS contract ↗</a><button class="btn primary next">Open the evidence console →</button></div>
+</section>
+<section class="scene" data-title="Explore">
+<div class="eyebrow">05 / Explorer mode</div><h2>Follow the evidence.</h2>
+<p class="lead">Inspect the current source, tests, workflow outcomes, and open integration gates. Every claim has an owner and a proof boundary.</p>
+<p class="copy">The portable catalog is an additive source-integration path and is not yet part of the released package surface. End-to-end Experience retrieval and host activation remain open.</p>
+<div class="actions"><a class="btn primary" href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/tree/development/docs">Open technical dossier ↗</a><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/24">Portable identity issue ↗</a></div>
+</section>
+<div class="progress"><div class="track"><div class="fill" id="fill"></div></div><span class="count" id="count">01 / 05</span></div>
+<div class="stepnav" aria-label="Choose an opening scene"><button class="dot" aria-label="Arrival" aria-current="true">1</button><button class="dot" aria-label="Identity">2</button><button class="dot" aria-label="Verification">3</button><button class="dot" aria-label="Composition">4</button><button class="dot" aria-label="Explore">5</button></div>
+</section>
+<aside class="aside">
+<section class="console"><div class="eyebrow">Operational evidence</div><h3>Development signal board</h3><div class="status-grid">
+<div class="status"><b>Build &amp; test</b><a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/build.yml"><img alt="Build and test status" src="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/build.yml/badge.svg?branch=development">Workflow ↗</a></div>
+<div class="status"><b>Package verify</b><a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/package.yml"><img alt="Package verification status" src="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/package.yml/badge.svg?branch=development">Workflow ↗</a></div>
+<div class="status"><b>CiAi observation</b><a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/ciai-observe.yml"><img alt="CiAi observation status" src="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/ciai-observe.yml/badge.svg?branch=development">Workflow ↗</a></div>
+<div class="status"><b>Sith policy</b><a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/sith-policy.yml"><img alt="Sith branch policy status" src="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/sith-policy.yml/badge.svg?branch=development">Workflow ↗</a></div>
+</div><p class="disclaimer">Live provider badges; unavailable is not a pass. A green build is not a release or deployment.</p></section>
+<section class="console"><h3>Artifact boundary</h3>
+<div class="trace"><span>Portable identity</span><b>Ontology · Version · SHA</b></div>
+<div class="trace"><span>Repository storage</span><b>Private local handle</b></div>
+<div class="trace"><span>Integrity</span><b>SHA-256 verification</b></div>
+<div class="trace"><span>Composition</span><b>FSM_COS</b></div>
+<div class="trace"><span>Execution</span><b>FSM_Execution</b></div>
+</section>
+<section class="console"><h3>Build provenance</h3><p id="build-provenance" class="provenance">Loading the exact Pages build identity…</p><p><a href="./destination.json">Destination declaration ↗</a> · <a href="./repository.json">CiAi manifest ↗</a> · <a href="./progress.json">Progress declaration ↗</a></p></section>
+</aside>
+</main>
+<footer><span>MicroBundleRepository · The Singularity Workshop</span><span><a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions">Actions evidence</a> · <a href="https://github.com/TrentBest/StoryBuilder/issues/26">StoryBuilder coordination</a> · <a href="https://github.com/TrentBest">Workshop</a></span></footer>
+</div>
+<script>
+(()=>{const scenes=[...document.querySelectorAll(".scene")],dots=[...document.querySelectorAll(".dot")],fill=document.getElementById("fill"),count=document.getElementById("count");let active=0;function show(i){active=Math.max(0,Math.min(scenes.length-1,i));scenes.forEach((s,n)=>{s.classList.toggle("active",n===active);s.setAttribute("aria-hidden",String(n!==active))});dots.forEach((d,n)=>{if(n===active)d.setAttribute("aria-current","true");else d.removeAttribute("aria-current")});fill.style.width=((active+1)/scenes.length*100)+"%";count.textContent=String(active+1).padStart(2,"0")+" / "+String(scenes.length).padStart(2,"0")}document.querySelectorAll(".next").forEach(b=>b.addEventListener("click",()=>show(active+1)));dots.forEach((d,i)=>d.addEventListener("click",()=>show(i)));document.getElementById("replay").addEventListener("click",()=>{show(0);document.getElementById("stage").focus()});document.getElementById("skip").addEventListener("click",()=>{show(scenes.length-1);document.getElementById("stage").focus()});document.addEventListener("keydown",e=>{if(e.altKey||e.ctrlKey||e.metaKey||e.target.matches("a,button,input,select,textarea"))return;if(e.key==="ArrowRight")show(active+1);if(e.key==="ArrowLeft")show(active-1)});fetch("./build.json").then(r=>r.ok?r.json():Promise.reject()).then(b=>{document.getElementById("build-provenance").textContent="Source "+b.sourceSha+" · "+b.sourceRef+" · run "+b.runId+" / attempt "+b.runAttempt;}).catch(()=>{document.getElementById("build-provenance").textContent="Build provenance is unavailable in this preview. The Pages build workflow writes it into the validated artifact.";});show(0)})();
+</script>
+</body>
+</html>
