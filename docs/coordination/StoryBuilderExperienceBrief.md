@@ -1,6 +1,6 @@
 # MicroBundleRepository — StoryBuilder Pages Experience Brief
 
-**Status:** candidate Pages implementation on development; exact-head Build/Test #765, Package #753, CiAi observation #301, and Pages artifact/contract validation #64 passed at `b2b96de17b9f76bb7136674665a9045d802d6694`; StoryBuilder review and deployment authorization remain open  
+**Status:** candidate Pages implementation on development; exact-head Build/Test #773, Package #761, CiAi observation #309, and Pages artifact/contract validation #72 passed at `f8a5c3ca8f029421e6e691f247314ce79ac24608`; StoryBuilder review and deployment authorization remain open  
 **Repository owner:** MicroBundleRepository  
 **Narrative/design coordinator:** StoryBuilder  
 **Technical truth and evidence owner:** MicroBundleRepository  
@@ -41,7 +41,8 @@
 | Portable artifact revision is canonical ontology + exact version + SHA-256 | Implemented | [Identity reconciliation](../IDENTITY_RECONCILIATION.md) |
 | Repository-local numeric storage handles are private and are not portable identity | Implemented | [Identity reconciliation](../IDENTITY_RECONCILIATION.md) |
 | REST mutation requires the Workshop publisher credential and fails closed when it is not configured | Implemented | REST host Program.cs; host authorization tests |
-| Typed REST producer uploads opaque Experience bytes and verifies exact artifact/publication readback | Implemented and exact-head verified by Build/Test #765 and Package #753 at `b2b96de17b9f76bb7136674665a9045d802d6694` | [RestExperiencePublisher](../../src/REST/TheSingularityWorkshop.MicroBundleRepository.Rest/RestExperiencePublisher.cs), [publisher tests](../../tests/REST/TheSingularityWorkshop.MicroBundleRepository.Rest.Tests/RestExperiencePublisherTests.cs) |
+| Typed REST producer uploads opaque Experience bytes and verifies exact artifact/publication readback | Implemented and exact-head verified by Build/Test #773 and Package #761 at `f8a5c3ca8f029421e6e691f247314ce79ac24608` | [RestExperiencePublisher](../../src/REST/TheSingularityWorkshop.MicroBundleRepository.Rest/RestExperiencePublisher.cs), [publisher tests](../../tests/REST/TheSingularityWorkshop.MicroBundleRepository.Rest.Tests/RestExperiencePublisherTests.cs) |
+| Local read-through cache repairs corrupt cache bytes only from a matching origin artifact that validates against the requested SHA-256; ordinary repository writes remain create-only | Implemented and exact-head verified by Build/Test #773 (180 standard tests; 193 source-integrated tests) | [cache adapter](../../src/Local/TheSingularityWorkshop.MicroBundleRepository.Local/CachingMicroBundleRepository.cs), [filesystem repair boundary](../../src/Local/TheSingularityWorkshop.MicroBundleRepository.Local/FileSystemMicroBundleIdentityRepository.cs), [regression tests](../../tests/Local/TheSingularityWorkshop.MicroBundleRepository.Local.Tests/CachingMicroBundleRepositoryTests.cs) |
 | Filesystem and Azure adapters implement the repository artifact contract | Implemented in source; live Azure proof remains separate | Core, Local, and Azure projects/tests |
 | Additive FSM_COS source integration resolves digest-pinned portable closure and validates the materialized identity and dependency projection before publishing its in-memory catalog generation | Implemented in source; exact-head CI evidence must be linked per revision | [Portable catalog](../../src/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS/RestPortableMicroBundleCatalog.cs), [tests](../../tests/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS.Tests/RestPortableMicroBundleCatalogTests.cs) |
 | A published Experience can be retrieved and activated end-to-end by a host | Planned / unproven | Tracked cross-repository work; do not portray as complete |
@@ -72,9 +73,9 @@ No deployment has occurred and no public route is claimed. Ordinary pushes and p
 - [ ] The visitor can inspect real source-backed evidence without exposing write credentials.
 - [ ] Illustrative fixtures are visibly distinguished from live repository data.
 - [ ] A responsive, keyboard-accessible instrument works at desktop and narrow widths.
-- [x] Pages build provenance is generated with exact source SHA, workflow, run ID, and attempt; Pages artifact and pinned CiAi contract validation passed in run #61.
+- [x] Pages build provenance is generated with exact source SHA, workflow, run ID, and attempt; Pages artifact and pinned CiAi contract validation passed in run #72.
 - [ ] StoryBuilder accepts the destination and shared handoff grammar.
-- [x] Exact-revision Build/Test #765 (180 standard tests; 190 source-integrated tests), Package verification #753, CiAi observation #301, and Pages artifact/contract validation #64 passed at `b2b96de17b9f76bb7136674665a9045d802d6694`.
+- [x] Exact-revision Build/Test #773 (180 standard tests; 193 source-integrated tests), Package verification #761, CiAi observation #309, and Pages artifact/contract validation #72 passed at `f8a5c3ca8f029421e6e691f247314ce79ac24608`.
 - [ ] Deployment is separately authorized; public route and runtime behavior are independently observed.
 
 **Promotion:** Candidate only. Site source and manually gated build/deployment workflow exist on development; no Pages deployment, publication, or live browser-backed repository interaction is claimed.
