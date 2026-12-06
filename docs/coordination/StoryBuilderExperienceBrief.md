@@ -13,7 +13,7 @@
 - **Visitor:** A Workshop creator, capability author, integrator, or technically curious visitor.
 - **After the opening:** The visitor should understand that a MicroBundle is a versioned artifact; its portable identity is canonical ontology + exact version + SHA-256; Repository maps that identity to a private storage address and verifies the bytes; FSM_COS—not Repository—owns dependency closure and composition.
 - **Primary destination:** Repository-owned GitHub Pages destination; not yet deployed or publicly verified.
-- **Return path:** A shared Workshop destination/atlas handoff, to be implemented with StoryBuilder's navigation contract.
+- **Return path:** Implemented as the Jazz Hands link in the site header, returning visitors to the shared StoryBuilder Pages experience; broader Workshop atlas continuity remains subject to StoryBuilder review.
 
 ## Opening cinematic — proposed 20–45 second sequence
 
