@@ -87,6 +87,33 @@ Azure Blob Storage does not:
 
 Those concerns belong elsewhere in the architecture.
 
+## Artifact representation and materialization
+
+The repository contract is deliberately format-agnostic. It stores, retrieves, and verifies opaque bytes addressed by portable revision identity and the repository's private storage address. It does not define a MicroBundle executable format or require a serialization or runtime-loading package.
+
+A host may choose to interpret the returned bytes as a compiled assembly, a serialized document, or another representation. That interpretation belongs after repository retrieval, in a host-owned adapter. The current Workshop assembly materializer is kept in the separate FSM_COS integration package rather than Core, the storage adapters, or the REST transport package.
+
+```text
+portable artifact identity + opaque bytes
+                  |
+                  v
+       repository / transport
+                  |
+                  v
+        verified immutable bytes
+                  |
+                  v
+       host-specific materializer
+                  |
+                  v
+          FSM_COS composition
+                  |
+                  v
+           FSM_Execution
+```
+
+A matching SHA-256 proves that the bytes match the requested content identity; it does **not** prove that the payload is trustworthy or safe to execute. Hosts must apply publisher trust and execution-isolation policy before loading executable content. The current assembly materializer's default load-context behavior remains a separate runtime-isolation concern, not a reason to move materialization into the repository.
+
 
 ## Simulation-scale artifact delivery
 
