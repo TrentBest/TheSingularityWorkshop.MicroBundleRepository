@@ -159,6 +159,60 @@ public sealed class FileSystemMicroBundleIdentityRepositoryTests
     }
 
     [Fact]
+    public async Task Numeric_put_same_content_address_is_idempotent()
+    {
+        var root = NewRoot();
+        try
+        {
+            var repository = new FileSystemMicroBundleRepository(root);
+            var bytes = "immutable numeric artifact"u8.ToArray();
+            var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            var artifact = new MicroBundleArtifact(
+                new MicroBundleArtifactAddress(1234, "1.0.0", hash),
+                bytes);
+
+            await repository.PutAsync(artifact);
+            await repository.PutAsync(artifact);
+
+            var stored = await repository.GetAsync(artifact.Address);
+            Assert.NotNull(stored);
+            Assert.Equal(bytes, stored.Content.ToArray());
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task Numeric_put_does_not_overwrite_corrupt_bytes_at_existing_content_address()
+    {
+        var root = NewRoot();
+        try
+        {
+            var bytes = "expected immutable artifact"u8.ToArray();
+            var corrupt = "different bytes already at this address"u8.ToArray();
+            var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+            var address = new MicroBundleArtifactAddress(1235, "1.0.0", hash);
+            var path = Path.Combine(root, "1235", "1.0.0", hash + ".bundle");
+            Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+            await File.WriteAllBytesAsync(path, corrupt);
+
+            var repository = new FileSystemMicroBundleRepository(root);
+            var artifact = new MicroBundleArtifact(address, bytes);
+
+            await Assert.ThrowsAsync<InvalidDataException>(
+                () => repository.PutAsync(artifact).AsTask());
+
+            Assert.Equal(corrupt, await File.ReadAllBytesAsync(path));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    [Fact]
     public async Task Numeric_put_cannot_alias_an_id_already_bound_to_an_ontology_revision()
     {
         var root = NewRoot();
