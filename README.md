@@ -7,7 +7,7 @@
 [![Package Verification](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/package.yml/badge.svg?branch=development)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/package.yml)
 [![CiAi Observation](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/ciai-observe.yml/badge.svg?branch=development)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/ciai-observe.yml)
 [![Pages Build](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/pages.yml/badge.svg?branch=development)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/pages.yml)
-[![Sith Policy](assets/sith-policy.svg)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/sith-policy.yml)
+[![Publication branch gate](assets/sith-policy.svg)](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/workflows/sith-policy.yml)
 > **The durable artifact-delivery boundary for versioned MicroBundles.**
 
 The repository locates and delivers verified MicroBundle artifacts; it is not the composition engine, arbitration engine, Experience host, or GUI.
@@ -23,6 +23,9 @@ flowchart TD
   C --> A[RuntimeAssembly]
   A --> E[FSM_Execution: execution boundaries]
 ```
+
+
+**Branch-policy semantics:** Sith evaluates the permanent `development` + `master` inventory as a pre-publication constraint. A failing branch count is reported, but does not block development builds, tests, package verification, source integration, or Pages artifact assembly. Package publication and Pages deployment have separate explicit manual gates that require the exact branch pair. No publication or deployment is automatic.
 
 ## 🟦 01 What
 
