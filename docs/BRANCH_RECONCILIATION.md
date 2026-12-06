@@ -24,6 +24,7 @@
 ### Publication-gate behavior
 
 - The live `sith-policy.yml` workflow continues to report whether the exact branch pair exists. Its red result does not block development.
+- The `development` copy of `sith-policy.yml` is read-only. The pre-existing `master` copy still has `contents: write` and a scheduled/default-branch badge commit path; it has not been modified. Reconcile that legacy behavior only with explicit owner authorization before updating `master`.
 - `package.yml` runs verification independently. A separate `sith-publication-gate` job runs only for an explicit manual publish request; the publish job remains hard-disabled pending owner authorization and requires that gate if later enabled.
 - `pages.yml` builds and validates the Pages artifact independently. Its deployment job requires the separate branch gate as well as the build and CiAi contract checks, and only runs for an explicit manual dispatch with `deploy: true`.
 - No package publication, release, Pages deployment, `master` update, branch deletion, or PR closure is authorized by this checkpoint.
