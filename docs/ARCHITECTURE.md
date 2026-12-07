@@ -2,32 +2,38 @@
 
 The repository is the durable supply boundary for MicroBundle artifacts.
 
-It does **not** compose bundles, arbitrate dependencies, execute a runtime, host Experiences, or provide query/database semantics.
+It does **not** define capability semantics, choose dependency meaning, compose bundles, arbitrate dependencies, execute a runtime, host Experiences, or provide query/database semantics.
 
 ## Boundary
 
 ```text
-Experience / published manifest
+MicroBundleDomain
+  capability ontology + exact-version declarations
           |
           v
-   local bundle cache
-          |
-          | missing artifact
-          v
-IMicroBundleRepository
+Experience / published portable manifest
+  ontology + version (+ SHA-256 where supplied/required)
           |
           v
-Azure Blob Storage
+   platform-local cache / FSM_COS
+  ontology -> local runtime slot
+          |
+          | missing exact artifact revision
+          v
+MicroBundleRepository
+  portable identity -> private storage address
+  verify immutable bytes -> deliver
           |
           v
- verified artifact bytes
+ filesystem / Azure / REST transport
           |
           v
-       FSM_COS
-   dependency closure
-   load once
-   arbitration
-   convergence
+ verified immutable artifact bytes
+          |
+          v
+ host materializer / FSM_COS
+  dependency closure, projection validation,
+  atomic staging, composition and arbitration
           |
           v
    RuntimeAssembly
@@ -38,12 +44,14 @@ Azure Blob Storage
    nested execution
 ```
 
+The repository is a supply and integrity boundary. The platform cache and FSM_COS own local resolution and composition; FSM_Execution owns execution boundaries.
+
 ## Artifact identity
 
 An immutable artifact revision has the portable identity:
 
 ```text
-(ontology, exact version, SHA-256)
+(canonical ontology, exact version, SHA-256)
 ```
 
 The repository maps that identity to its existing repository-local address:
@@ -52,13 +60,19 @@ The repository maps that identity to its existing repository-local address:
 MicroBundleArtifactAddress(localBundleId, version, contentHash)
 ```
 
-The local numeric ID is allocated by one repository. It is a storage locator, not a globally portable MicroBundle identity, and must not be authored into an Experience manifest.
+The local numeric ID is allocated by one repository. It is a storage locator, not a globally portable MicroBundle identity, and must not be authored into an Experience manifest. A Repository A handle is not meaningful in Repository B unless that repository independently allocates its own private binding.
 
-Do not silently substitute this repository-local address for the existing domain/runtime identity in `MicroBundleDescriptor.Id` or `MicroBundleDependencyRequest.BundleId`. The repository binding establishes portable-revision-to-storage-address mapping; it does not, by itself, establish the mapping to the domain/runtime ID used by FSM_COS dependency closure.
+Do not silently substitute this repository-local address for the existing domain/runtime identity in `MicroBundleDescriptor.Id` or `MicroBundleDependencyRequest.BundleId`. These are three distinct namespaces:
 
-That cross-boundary contract remains tracked in [MicroBundleDomain issue #28](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/issues/28). Until the contract and its consumer tests are complete, treat portable artifact identity, repository-local storage address, and domain/runtime identity as distinct values.
+- **Portable revision identity:** canonical ontology + exact version + SHA-256.
+- **Repository storage address:** repository-private numeric locator for verified bytes.
+- **Platform runtime index / Domain object identity:** platform-local FSM_COS slot and the existing Domain numeric object identity, explicitly reconciled by the materialization adapter.
 
-The SHA-256 is not merely metadata. The repository computes it from supplied bytes and verifies the immutable artifact before exposing a binding.
+The source-integrated FSM_COS adapter now resolves digest-pinned roots and transitive dependencies through the complete `IMicroBundleIdentityRepository.ResolveAsync(MicroBundleArtifactIdentity)` tuple. It materializes portable bundles, allocates platform-local ontology slots, records the explicit slot ↔ Domain-ID relationship, validates dependency and configuration projections, and publishes its in-memory catalog generation only after the full closure passes. The legacy numeric catalog remains available as a compatibility path. This portable adapter is source-integration-only and is not claimed as a released package surface.
+
+The adapter currently rejects digestless roots and dependencies. A trusted resolver for a declaration containing only canonical ontology + exact version is a **proposed cross-repository contract**, not an implemented endpoint: it may select only one immutable revision and must return its SHA-256; zero matches is not found, and multiple distinct digests are ambiguous and fail closed. No inventory ordering, timestamps, arbitrary selection, or implicit `latest` is permitted. Domain owns declaration semantics, Repository owns exact revision resolution and byte verification, and FSM_COS owns dependency closure and platform-local slots. See [Repository issue #24](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/24), [MicroBundleDomain issue #28](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/issues/28), and [FSM_COS issue #51](https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/issues/51).
+
+The SHA-256 is not merely metadata. The repository computes it from supplied bytes and verifies the immutable artifact before exposing a binding. It proves byte identity, not publisher authenticity or execution safety.
 
 ## Azure layout
 
@@ -114,7 +128,6 @@ portable artifact identity + opaque bytes
 
 A matching SHA-256 proves that the bytes match the requested content identity; it does **not** prove that the payload is trustworthy or safe to execute. Hosts must apply publisher trust and execution-isolation policy before loading executable content. The current assembly materializer's default load-context behavior remains a separate runtime-isolation concern, not a reason to move materialization into the repository.
 
-
 ## Simulation-scale artifact delivery
 
 See [Artifact Delivery at Simulation Scale](SIMULATION_SCALE.md) for the distinction between immutable capability artifacts and high-frequency simulation state, including integrity, materialization, caching, and checkpoint boundaries.
@@ -124,26 +137,25 @@ See [Artifact Delivery at Simulation Scale](SIMULATION_SCALE.md) for the distinc
 Experiences use the same durable delivery pattern without coupling storage to the WebForge Experience model.
 
 ```text
-Published Experience definition
+Published Experience definition / publication pointer
           |
           v
-IExperienceRepository
+IExperienceRepository + IExperienceCatalog
           |
           v
-Azure Blob Storage
+filesystem / Azure storage
           |
           v
-verified Experience bytes
+verified opaque Experience bytes
           |
           v
-FSM_COS
-   dependency closure
-   load / arbitration
-   RuntimeAssembly
+host-owned manifest interpretation and activation
+          |
+          v
+FSM_COS dependency closure / composition
           |
           v
 FSM_Execution
-   execution boundaries
 ```
 
 Experience artifact identity is:
@@ -165,3 +177,7 @@ experiences/
 The repository stores opaque serialized bytes. It does not own IExperience, GUI behavior, MicroBundle execution, or composition policy. This keeps published Experience storage usable by WebForge and other hosts.
 
 The REST package separates the read-only `RestExperienceClient` from the typed `RestExperiencePublisher`. The publisher transports an existing `ExperienceArtifact`, sends the Workshop publisher credential, and verifies exact artifact and publication-pointer readback. It does not serialize, deserialize, or prescribe the Experience payload; that contract belongs to the producer/host.
+
+Local REST tests prove the upload → publish → lookup → retrieve → unpublish lifecycle and retained immutable bytes. The REST host rejects declared oversized Experience uploads before JSON/Base64 binding; the streaming request-body cap is applied where the hosting server supports it. Azure adapter behavior is covered by source/tests, but live Azure operational proof and deployed Kestrel/proxy/chunked-body verification remain open.
+
+A published Experience can be stored, retrieved, and read back; **end-to-end portable Experience manifest interpretation, FSM_COS activation, and host lifecycle integration are not yet claimed complete**. Publication pointers remain separate from immutable artifact identity, and public retrieval is read-only. Mutation requires the Workshop publisher authorization boundary.
