@@ -80,9 +80,20 @@
       "source": "src/Local/TheSingularityWorkshop.MicroBundleRepository.Local/CachingMicroBundleRepository.cs"
     },
     {
-      "claim": "At development revision 29a29bac2039712ce3934e9c1df211c6ea7d8f55, standard tests (180/180), source-integrated tests (193/193), package verification, CiAi repository observation, and Pages artifact/contract validation passed; package publication and Pages deployment were skipped.",
+      "claim": "Digestless ontology + exact-version resolution is a proposed cross-repository contract only: exactly one immutable digest may be selected; zero or multiple matches fail closed. No resolver endpoint or public API is claimed.",
+      "classification": "proposed",
+      "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/24"
+    },
+    {
+      "claim": "At development revision a2f4899e3e79a1ab528b5c1ef83726c495108437, standard tests (181/181), source-integrated tests (194/194), package verification, CiAi repository observation, and Pages artifact/contract validation passed. Sith Policy failed only because eight branches remain; package publication and Pages deployment were skipped.",
       "classification": "verified",
-      "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47704301732"
+      "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881251",
+      "evidence": {
+        "package": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881222",
+        "ciai": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881217",
+        "pages": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881543",
+        "sith": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881215"
+      }
     }
   ],
   "interactionMode": "domain-specific-instrument",
