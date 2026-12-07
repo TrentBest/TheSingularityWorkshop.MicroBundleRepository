@@ -51,33 +51,33 @@ h1{font-size:clamp(2.6rem,6.2vw,6.2rem);line-height:.91;letter-spacing:-.065em;m
 <p class="copy">A MicroBundle is not just a file in a folder. It is a versioned capability artifact with a portable identity, a verified byte sequence, and a deliberately bounded delivery path.</p>
 <div class="actions"><button class="btn primary next">Begin intake →</button></div>
 </section>
-<section class="scene" data-title="Identity">
-<div class="eyebrow">02 / Portable identity</div><h2>Seal the exact revision.</h2>
-<p class="lead">A portable MicroBundle revision is identified by three things: canonical ontology, exact version, and SHA-256.</p>
-<div class="identity"><span>Ontology</span><strong>canonical capability identifier</strong><span>Version</span><strong>exact pinned revision</strong><span>SHA-256</span><strong>digest of immutable bytes</strong></div>
-<p class="copy">The repository's numeric storage handle is private to that repository. It is not a portable capability name, a Domain runtime ID, or an FSM_COS platform slot.</p>
-<div class="actions"><button class="btn primary next">Verify the bytes →</button></div>
+<section class="scene" data-title="Purpose">
+<div class="eyebrow">Artifact delivery · 02 / Purpose</div><h2>Make capability artifacts portable.</h2>
+<p class="lead">Creators need immutable, addressable bundles that can move between repositories and runtime hosts without leaking local storage identifiers.</p>
+<div class="identity"><span>Capability</span><strong>canonical ontology identity</strong><span>Revision</span><strong>exact version + SHA-256</strong><span>Repository</span><strong>private storage address + verified bytes</strong></div>
+<p class="copy">The repository exists to preserve and deliver the exact artifact a creator selected. Its storage index is private; it is not a portable capability name, a Domain runtime ID, or an FSM_COS platform slot.</p>
+<div class="actions"><button class="btn primary next">See how the Workshop composes →</button></div>
 </section>
-<section class="scene" data-title="Verification">
-<div class="eyebrow">03 / Integrity gate</div><h2>Trust the bytes—not the label.</h2>
+<section class="scene" data-title="Composition">
+<div class="eyebrow">03 / Composition</div><h2>Delivery is not composition.</h2>
+<p class="lead">Repository stores, retrieves, publishes, and verifies opaque bytes. FSM_COS resolves dependency closure, assigns platform-local slots, validates composition, and assembles the runtime.</p>
+<p class="copy">MicroBundleDomain owns capability and dependency meaning. FSM_Execution owns runtime execution boundaries. The Repository does not discover semantic dependencies, arbitrate bundles, define an Experience payload schema, or activate an Experience.</p>
+<div class="identity"><span>Producer</span><strong>RestExperiencePublisher · credentialed upload + readback</strong><span>Publication</span><strong>Explicit pointer · exact immutable address</strong><span>Local lifecycle test</span><strong>Upload → publish → retrieve → unpublish → retain bytes</strong></div>
+<div class="actions"><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain">Inspect MicroBundleDomain ↗</a><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/issues/51">Inspect FSM_COS contract ↗</a><button class="btn primary next">Inspect the proof →</button></div>
+</section>
+<section class="scene" data-title="Proof">
+<div class="eyebrow">04 / Proof · integrity gate</div><h2>Trust the bytes—not the label.</h2>
 <p class="lead">The repository computes or verifies SHA-256 at the artifact boundary. A mismatch is a rejection, not a warning that can be waved through.</p>
 <p class="copy">A digest proves byte identity. It does not authenticate a publisher or grant permission to publish. Mutations require the Workshop publisher credential; the public read path does not grant write authority.</p>
 <div class="identity"><span>Expected</span><strong>SHA-256 pinned by the request</strong><span>Observed</span><strong>SHA-256 computed from bytes</strong><span>Decision</span><strong>match → deliver / mismatch → fail closed</strong></div>
 <div class="identity"><span>Corrupt cache repair</span><strong>verified origin → atomic local repair</strong><span>Ordinary repository write</span><strong>create-only · conflicting bytes fail closed</strong></div>
 <p class="disclaimer">Cache recovery replaces only a corrupt local cache copy after the origin bytes validate against the same immutable address. It does not rewrite the source artifact.</p>
-<div class="actions"><button class="btn primary next">Cross the boundary →</button></div>
+<div class="actions"><button class="btn primary next">Take the handoff →</button></div>
 </section>
-<section class="scene" data-title="Composition">
-<div class="eyebrow">04 / Ownership handoff</div><h2>Delivery is not composition.</h2>
-<p class="lead">Repository stores, retrieves, publishes, and verifies opaque bytes. FSM_COS resolves dependency closure, assigns platform-local slots, validates composition, and assembles the runtime.</p>
-<p class="copy">MicroBundleDomain owns capability and dependency meaning. FSM_Execution owns runtime execution boundaries. The Repository does not discover semantic dependencies, arbitrate bundles, define an Experience payload schema, or activate an Experience.</p>
-<div class="identity"><span>Producer</span><strong>RestExperiencePublisher · credentialed upload + readback</strong><span>Publication</span><strong>Explicit pointer · exact immutable address</strong><span>Local lifecycle test</span><strong>Upload → publish → retrieve → unpublish → retain bytes</strong></div>
-<div class="actions"><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain">Inspect MicroBundleDomain ↗</a><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.FSM_COS/issues/51">Inspect FSM_COS contract ↗</a><button class="btn primary next">Open the evidence console →</button></div>
-</section>
-<section class="scene" data-title="Explore">
-<div class="eyebrow">05 / Explorer mode</div><h2>Follow the evidence.</h2>
-<p class="lead">Inspect the current source, tests, workflow outcomes, and open integration gates. Every claim has an owner and a proof boundary.</p>
-<p class="copy">The portable catalog is an additive source-integration path and is not yet part of the released package surface. The typed Experience producer/consumer paths and Local lifecycle test now exist in source; end-to-end composition and host activation remain open. ConstructorBots owns a separate RTS construction-simulation domain; a future opaque Experience handoff is optional and not integrated.</p>
+<section class="scene" data-title="Handoff">
+<div class="eyebrow">05 / Handoff</div><h2>The instrument is yours.</h2>
+<p class="lead">Choose your next investigation: source, tests, workflow evidence, or the open integration gates. Every claim has an owner and a proof boundary.</p>
+<p class="copy">This domain-specific instrument is a guided artifact dossier, not a live repository console. The portable catalog is an additive source-integration path and is not yet part of the released package surface. The typed Experience producer/consumer paths and Local lifecycle test now exist in source; end-to-end composition and host activation remain open. ConstructorBots owns a separate RTS construction-simulation domain; a future opaque Experience handoff is optional and not integrated.</p>
 <div class="actions"><a class="btn primary" href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/tree/development/docs">Open technical dossier ↗</a><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/24">Portable identity issue ↗</a><a class="btn" href="https://github.com/TrentBest/ConstructorBots">ConstructorBots · RTS construction simulation ↗</a></div>
 </section>
 <div class="progress"><div class="track"><div class="fill" id="fill"></div></div><span class="count" id="count">01 / 05</span></div>
