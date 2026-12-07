@@ -154,6 +154,27 @@ public sealed class ExperienceEndpointTests
     }
 
     [Fact]
+    public async Task Artifact_WriteRejectsDeclaredOversizedRequestBeforeStorageAccess()
+    {
+        var repository = new FakeExperienceRepository(null);
+        using var factory = new RestHostFactory(
+            new FakeCatalog(null),
+            repository,
+            configureWriteKey: true,
+            maxExperienceArtifactRequestBytes: 128);
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Workshop-Publisher-Key", "test-write-key");
+
+        var response = await client.PutAsJsonAsync(
+            $"/api/experiences/42/{Address.Version}/{Hash}",
+            new ExperienceArtifactWriteDto(42, Address.Version, Hash, Convert.ToBase64String(Payload)));
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.False(repository.WasWritten);
+        Assert.False(repository.WasRead);
+    }
+
+    [Fact]
     public async Task Artifact_WriteStoresAndReadsBackVerifiedBytes()
     {
         var repository = new FakeExperienceRepository(null);
@@ -300,7 +321,8 @@ public sealed class ExperienceEndpointTests
     private sealed class RestHostFactory(
         IExperienceCatalog? catalog,
         IExperienceRepository? repository,
-        bool configureWriteKey = false) : WebApplicationFactory<Program>
+        bool configureWriteKey = false,
+        long? maxExperienceArtifactRequestBytes = null) : WebApplicationFactory<Program>
     {
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
@@ -309,7 +331,8 @@ public sealed class ExperienceEndpointTests
                 {
                     ["Repository:Mode"] = "Local",
                     ["Repository:LocalRoot"] = Path.Combine(Path.GetTempPath(), "mbrepo-host-tests", Guid.NewGuid().ToString("N")),
-                    ["Repository:WorkshopPublisherKey"] = configureWriteKey ? "test-write-key" : null
+                    ["Repository:WorkshopPublisherKey"] = configureWriteKey ? "test-write-key" : null,
+                    ["Repository:MaxExperienceArtifactRequestBytes"] = maxExperienceArtifactRequestBytes?.ToString(System.Globalization.CultureInfo.InvariantCulture)
                 }));
 
             builder.ConfigureServices(services =>
