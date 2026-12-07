@@ -1,6 +1,6 @@
 # MicroBundleRepository — StoryBuilder Pages Experience Brief
 
-**Status:** candidate Pages implementation on development; exact-head Build/Test #773, Package #761, CiAi observation #309, and Pages artifact/contract validation #72 passed at `f8a5c3ca8f029421e6e691f247314ce79ac24608`; StoryBuilder review and deployment authorization remain open  
+**Status:** candidate Pages implementation on development; exact-head Build/Test #47704301732, Package #47704301782, CiAi observation #47704301634, and Pages artifact/contract validation #47704302065 passed at `29a29bac2039712ce3934e9c1df211c6ea7d8f55`; StoryBuilder review and deployment authorization remain open  
 **Repository owner:** MicroBundleRepository  
 **Narrative/design coordinator:** StoryBuilder  
 **Technical truth and evidence owner:** MicroBundleRepository  
@@ -15,15 +15,15 @@
 - **Primary destination:** Repository-owned GitHub Pages destination; not yet deployed or publicly verified.
 - **Return path:** Implemented as the Jazz Hands link in the site header, returning visitors to the shared StoryBuilder Pages experience; broader Workshop atlas continuity remains subject to StoryBuilder review.
 
-## Opening cinematic — proposed 20–45 second sequence
+## Opening cinematic — aligned to the shared 20–45 second sequence
 
 | Beat | Visitor sees / hears | Purpose | Evidence classification |
 |---|---|---|---|
-| Threshold | An artifact capsule enters a dark Workshop intake instrument; identity fields resolve around it | Establish the repository as the artifact-delivery boundary | Illustrative scene framing |
-| Reveal | Canonical ontology, exact version, and SHA-256 lock into one immutable revision seal | Explain portable identity without exposing local storage handles | Implemented contract; visual treatment illustrative |
-| Verification | A byte stream is checked against its digest; mismatch visibly rejects the candidate | Explain integrity verification and fail-closed delivery | Implemented contract; live browser verification not yet connected |
-| Handoff | Verified artifact moves across a clearly labelled boundary into the FSM_COS composition system | Explain Repository versus composition ownership | Architectural relationship; end-to-end host activation remains unverified |
-| Invitation | Visitor opens an artifact dossier and explores identity, storage, verification, and evidence panels | Hand control to an explorable instrument | Planned interaction |
+| Arrival | An artifact capsule enters a dark Workshop intake instrument | Establish Repository as the artifact-delivery instrument | Illustrative scene framing |
+| Purpose | Portable capability identity and the private storage boundary resolve | Explain why exact, immutable artifacts must travel without leaking local handles | Implemented contract |
+| Composition | The artifact crosses clearly labelled Domain, Repository, FSM_COS, and execution boundaries | Explain how the Repository fits into the wider Workshop without claiming it composes or activates | Architecture |
+| Proof | SHA-256 verification, create-only persistence, and scoped cache repair are shown beside exact-head workflow evidence | Demonstrate what is implemented and what has been verified | Implemented contract + exact-revision verification |
+| Handoff | The visitor receives scene controls and direct links into the artifact dossier | Move from the short opening into source, tests, workflow evidence, and open gates | Implemented interaction |
 
 **Narrative motif:** “Identity is the promise. Bytes are the evidence. Composition is another system's responsibility.”
 
