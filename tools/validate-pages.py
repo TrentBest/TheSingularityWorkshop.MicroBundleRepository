@@ -29,6 +29,11 @@ for key in ("purpose", "ownership", "beats", "proof", "interactionMode", "contro
     if key not in destination:
         raise SystemExit(f"destination declaration is missing {key!r}")
 
+expected_beats = ["arrival", "purpose", "composition", "proof", "handoff"]
+actual_beats = [item.get("id") for item in destination["beats"]]
+if actual_beats != expected_beats:
+    raise SystemExit(f"destination beats must follow StoryBuilder's shared sequence: {expected_beats}")
+
 if not any("Local read-through cache repairs a corrupt cache entry" in item.get("claim", "")
            for item in destination["proof"]):
     raise SystemExit("destination declaration is missing the verified cache-repair proof")
@@ -61,6 +66,10 @@ for marker in (
 ):
     if marker not in html:
         raise SystemExit(f"Pages entry point is missing expected experience marker: {marker}")
+
+scene_titles = __import__("re").findall(r'<section class="scene(?: active)?" data-title="([^"]+)">', html)
+if scene_titles != ["Arrival", "Purpose", "Composition", "Proof", "Handoff"]:
+    raise SystemExit("Pages scenes must follow StoryBuilder's Arrival → Purpose → Composition → Proof → Handoff grammar.")
 
 if "exact-head CI is pending" in html:
     raise SystemExit("Pages entry point contains stale Experience lifecycle CI status.")
