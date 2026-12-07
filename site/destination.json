@@ -17,31 +17,31 @@
       "id": "arrival",
       "title": "An artifact arrives",
       "classification": "illustrative",
-      "purpose": "Establish the repository as the artifact-delivery boundary."
+      "purpose": "Establish the Repository as the artifact-delivery instrument."
     },
     {
-      "id": "identity",
-      "title": "Identity is sealed",
+      "id": "purpose",
+      "title": "Why portable artifacts exist",
       "classification": "implemented-contract",
-      "purpose": "Show canonical ontology, exact version, and SHA-256 as portable revision identity."
+      "purpose": "Explain immutable capability artifacts, portable revision identity, and private repository storage addresses."
     },
     {
-      "id": "verification",
-      "title": "Bytes are verified",
-      "classification": "implemented-contract",
-      "purpose": "Explain fail-closed integrity verification before delivery."
+      "id": "composition",
+      "title": "The Workshop composes",
+      "classification": "architecture",
+      "purpose": "Show the distinct responsibilities of MicroBundleDomain, Repository, FSM_COS, and FSM_Execution."
+    },
+    {
+      "id": "proof",
+      "title": "The bytes are verified",
+      "classification": "verified",
+      "purpose": "Show fail-closed SHA-256 verification, create-only persistence, scoped cache repair, and exact-revision workflow evidence."
     },
     {
       "id": "handoff",
-      "title": "Composition takes over",
-      "classification": "architecture",
-      "purpose": "Show the handoff to FSM_COS without claiming host activation is complete."
-    },
-    {
-      "id": "explore",
-      "title": "Inspect the evidence",
-      "classification": "planned-interaction",
-      "purpose": "Let visitors inspect identity, storage, workflow evidence, and ownership boundaries."
+      "title": "Enter the artifact dossier",
+      "classification": "implemented-interaction",
+      "purpose": "Give visitors control to skip, replay, navigate the scenes, and inspect source and workflow evidence."
     }
   ],
   "proof": [
@@ -78,6 +78,11 @@
       "claim": "The Local read-through cache repairs a corrupt cache entry only from origin bytes verified against the requested SHA-256; ordinary repository writes remain create-only.",
       "classification": "implemented",
       "source": "src/Local/TheSingularityWorkshop.MicroBundleRepository.Local/CachingMicroBundleRepository.cs"
+    },
+    {
+      "claim": "At development revision 29a29bac2039712ce3934e9c1df211c6ea7d8f55, standard tests (180/180), source-integrated tests (193/193), package verification, CiAi repository observation, and Pages artifact/contract validation passed; package publication and Pages deployment were skipped.",
+      "classification": "verified",
+      "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47704301732"
     }
   ],
   "interactionMode": "domain-specific-instrument",
