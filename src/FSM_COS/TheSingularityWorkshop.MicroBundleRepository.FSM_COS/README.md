@@ -29,8 +29,8 @@ When the ecosystem is built with `WorkshopUseRepositorySources=true`, the additi
 2. The catalog resolves that complete tuple through `IMicroBundleIdentityRepository`; it does not enumerate inventory or choose an arbitrary revision.
 3. Repository verifies the artifact bytes. The catalog retrieves the verified artifact bytes for materialization.
 4. `IPortableMicroBundleArtifactMaterializer` discovers the bundle's Domain-owned numeric ID from the materialized `IPortableMicroBundle`; no numeric ID is supplied in advance.
-5. FSM_COS independently allocates a stable platform-local ontology slot.
-6. The catalog records the explicit slot ↔ Domain ID binding, validates portable dependencies against both Domain numeric dependency projections (including exact version and configuration bytes), then publishes the staged catalog generation.
+5. The catalog validates the complete portable dependency projection against provisional, non-persistent slot values, including both Domain numeric dependency projections, exact versions, and configuration bytes.
+6. Only after that validation passes does FSM_COS independently allocate stable platform-local ontology slots, record the explicit slot ↔ Domain ID bindings, and publish the staged catalog generation.
 
 The portable catalog exposes `TryResolveDomainId(ontology, out domainId)` so a host can build the current numeric `RuntimeManifest` without putting platform slots or Repository handles into that manifest. It implements the existing `IMicroBundleCatalog` after preload, preserving the current FSM_COS composition API.
 
@@ -38,7 +38,7 @@ The portable catalog exposes `TryResolveDomainId(ontology, out domainId)` so a h
 
 The portable interface and catalog are source-integration-only for now because the released Domain/FSM_COS package surface does not yet contain the required development contracts. This does not change the existing package-consumer path or authorize a NuGet release.
 
-Slot assignments are durable platform-local identities. If staging fails after some assignments have been persisted, those unused assignments may remain reserved; no partially materialized catalog generation is published or activated. A future batch slot transaction can tighten this persistence boundary.
+Dependency-projection and duplicate-Domain-ID failures are detected before any persistent slot assignment is written. Slot allocation itself is still a sequence of individually durable compare-and-swap writes rather than one batch transaction; cancellation or a storage failure during that short allocation phase can leave unused slots reserved. In all cases, no partially materialized catalog generation is published or activated. A future batch slot transaction can tighten the remaining persistence boundary.
 
 The REST identity resolver currently verifies artifact bytes while resolving the identity, and the catalog then fetches the bytes for materialization. That means the current first slice can download each artifact twice. This is an optimization seam, not a correctness shortcut: byte verification remains mandatory.
 
