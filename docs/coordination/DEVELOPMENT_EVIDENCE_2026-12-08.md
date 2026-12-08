@@ -78,3 +78,16 @@ The changed source and test files were read back from GitHub after the commits. 
 The first exact-head run for the version-validation change, [Pack/Test #177](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/actions/runs/47981533769), failed: **67 passed, 1 failed**. The remaining failure was the pre-existing `1#fragment` test case, because the validator still allowed the fragment delimiter.
 
 That gap was corrected in [commit 131b40f](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/commit/131b40f8a38a322015b12b1da21dc81dcd5a8d8d), which now rejects `#` as well. The exact-head workflow lookup for this corrective commit had not returned a run at the time of this update. The fix is therefore **not yet CI-verified**; do not mark the Domain validation slice green until a run for `131b40f` passes.
+
+
+## Follow-on evidence after the initial Repository snapshot
+
+Repository's evidence-register commit was followed by a documentation-only commit at `d160882f41fcea959fff117dde7dad9b0698f288`. Its checks completed as follows:
+
+- Build/Test [#794](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47981471205): standard and source-integration jobs passed.
+- Package [#782](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47981471217): package verification and clean-consumer validation passed; publication skipped.
+- Pages [#93](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47981471728): static artifact and CiAi contract validation passed; deploy skipped.
+- CiAi observation [#330](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47981471204): cancelled while waiting for Build/Package evidence; not a pass.
+- Sith [#537](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47981471359): failed closed on the branch policy.
+
+Subsequent Repository commits only extend this coordination/evidence document. The successful #794/#782/#93 results apply to the stated `d160882` candidate, not automatically to later documentation commits.
