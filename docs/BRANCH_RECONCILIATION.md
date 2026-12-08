@@ -1,5 +1,26 @@
 # Branch reconciliation — current audit
 
+## Live refresh — 2026-12-07 (supersedes earlier deletion dispositions)
+
+**Development head:** `1e35b3bdbd3ad9019d4a07f6c3c55eb3feb39d8d`  
+**Live branch count:** 8. Required canonical pair: `development` + `master`.  
+**Safety result:** no noncanonical branch is approved for deletion by this refresh. All six noncanonical branches are divergent from current development and contain branch-only commits. Earlier dated “candidate for owner deletion” labels below are historical review hypotheses, not current deletion authorization; each branch needs a fresh file/blob-level audit and PR-reference check.
+
+| Noncanonical branch | Ahead / behind development | Current disposition |
+|---|---:|---|
+| `docs/visual-readme` | 36 / 590 | Preserve pending selective visual/docs audit; no wholesale merge |
+| `feature/ontology-address-mapping` | 35 / 359 | Preserve pending selective salvage; do not replace the accepted portable-identity + repository-local-address compatibility model |
+| `fix/repository-boundary` | 36 / 590 | Preserve pending publication/Experience boundary and documentation audit |
+| `release-prep/core-1.0.0` | 59 / 590 | Preserve unique theory/federation material for review; no release authorization |
+| `release-prep/rest-1.0.0` | 28 / 590 | Preserve unique REST release documentation for review; no release authorization |
+| `work/microbundle-artifact-discovery` | 104 / 590 | PR #21 remains open/draft and highly divergent; pagination is already implemented on development through the separate `IMicroBundleArtifactCatalog` contract, so do not merge wholesale |
+
+Current development has the bounded identity-only artifact catalog, Local/Azure pagination, the REST client route, and tests. The original PR #21 branch changes the older `IMicroBundleRepository` surface and carries additional semantic metadata, assembly-payload/materializer, README, and workflow deltas. Those remaining changes require independent review; they are not a reason to merge the branch.
+
+All six branch heads remain preserved. No deletion, merge, force-push, release, publication, deployment, or `master` modification was performed. The live Sith policy failure is expected while eight branches exist. Keep the permanent policy intact and let the owner decide branch cleanup after reviewing each branch's unique content.
+
+---
+
 ## Current owner checkpoint — 2026-12-06
 
 **Audited development head:** `9f84890311717634fb21b784c755e68e222b0c26`  
