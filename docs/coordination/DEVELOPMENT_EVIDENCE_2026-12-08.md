@@ -71,3 +71,10 @@ After the workflow snapshot above, MicroBundleDomain development received two fo
 - `cda83fab4afbbdddad95193aebb79fe996f6d1c8` — regression cases added for those invalid versions.
 
 The changed source and test files were read back from GitHub after the commits. A workflow-run lookup for the new test commit returned no runs, so **the new validation change is not yet CI-verified**. The prior Domain Pack/Test run #175 validates the earlier head only. Do not infer the new tests passed from that older run.
+
+
+### Domain validator CI correction
+
+The first exact-head run for the version-validation change, [Pack/Test #177](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/actions/runs/47981533769), failed: **67 passed, 1 failed**. The remaining failure was the pre-existing `1#fragment` test case, because the validator still allowed the fragment delimiter.
+
+That gap was corrected in [commit 131b40f](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/commit/131b40f8a38a322015b12b1da21dc81dcd5a8d8d), which now rejects `#` as well. The exact-head workflow lookup for this corrective commit had not returned a run at the time of this update. The fix is therefore **not yet CI-verified**; do not mark the Domain validation slice green until a run for `131b40f` passes.
