@@ -147,6 +147,28 @@ public sealed class RestPortableMicroBundleCatalog : IMicroBundleCatalog
 
         cancellationToken.ThrowIfCancellationRequested();
 
+        // Validate the complete portable closure before mutating the durable platform slot
+        // index. Provisional, unique slots are sufficient here because dependency projection
+        // depends on ontology and Domain-ID bindings, not the eventual platform-local numbers.
+        var provisionalBindings = new List<PlatformMicroBundleDomainBinding>(staged.Count);
+        ulong provisionalSlot = 1;
+        foreach (var entry in staged.Values)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            provisionalBindings.Add(new PlatformMicroBundleDomainBinding(
+                entry.Reference.Ontology,
+                new PlatformMicroBundleSlot(provisionalSlot++),
+                entry.Bundle.Id,
+                entry.Bundle,
+                entry.Reference.Version,
+                entry.VerifiedSha256));
+        }
+
+        var provisionalBindingSet = new PlatformMicroBundleDomainBindingSet(provisionalBindings);
+        provisionalBindingSet.ValidatePortableDependencyProjection(
+            staged.Values.Select(entry => entry.Bundle));
+
+        // Only a fully validated closure may allocate persistent platform-local slots.
         var bindings = new List<PlatformMicroBundleDomainBinding>(staged.Count);
         foreach (var entry in staged.Values)
         {
@@ -162,8 +184,6 @@ public sealed class RestPortableMicroBundleCatalog : IMicroBundleCatalog
         }
 
         var bindingSet = new PlatformMicroBundleDomainBindingSet(bindings);
-        bindingSet.ValidatePortableDependencyProjection(staged.Values.Select(entry => entry.Bundle));
-
         var loaded = staged.Values.ToDictionary(entry => entry.Bundle.Id, entry => entry.Bundle);
         lock (_gate)
         {
