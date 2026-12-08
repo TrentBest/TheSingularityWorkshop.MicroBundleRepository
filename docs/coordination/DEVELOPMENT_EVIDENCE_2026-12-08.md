@@ -91,3 +91,15 @@ Repository's evidence-register commit was followed by a documentation-only commi
 - Sith [#537](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47981471359): failed closed on the branch policy.
 
 Subsequent Repository commits only extend this coordination/evidence document. The successful #794/#782/#93 results apply to the stated `d160882` candidate, not automatically to later documentation commits.
+
+
+### Corrective Domain head verified
+
+The corrective Domain commit `131b40f8a38a322015b12b1da21dc81dcd5a8d8d` now has a successful exact-head Pack/Test result:
+
+- Pack and publish [#178](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/actions/runs/47981626914): restore, test with coverage, pack, and package-artifact upload all passed; NuGet publication was skipped.
+- The earlier failing #177 remains a historical failed run for commit `cda83fa`; #178 validates the corrected `131b40f` head.
+- CiAi Development Evidence [#58](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/actions/runs/47981628305) was still in progress at this snapshot.
+- Sith Policy [#106](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleDomain/actions/runs/47981626965) failed closed on branch policy.
+
+The portable-version validator/test slice is now green on the corrected Domain head. This does not imply NuGet publication, Pages deployment, or end-to-end Repository/FSM_COS composition.
