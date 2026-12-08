@@ -2,7 +2,7 @@
 
 ## Live refresh — 2026-12-07 (supersedes earlier deletion dispositions)
 
-**Development head:** `1e35b3bdbd3ad9019d4a07f6c3c55eb3feb39d8d`  
+**Comparison baseline (development at audit time):** `1e35b3bdbd3ad9019d4a07f6c3c55eb3feb39d8d`  
 **Live branch count:** 8. Required canonical pair: `development` + `master`.  
 **Safety result:** no noncanonical branch is approved for deletion by this refresh. All six noncanonical branches are divergent from current development and contain branch-only commits. Earlier dated “candidate for owner deletion” labels below are historical review hypotheses, not current deletion authorization; each branch needs a fresh file/blob-level audit and PR-reference check.
 
