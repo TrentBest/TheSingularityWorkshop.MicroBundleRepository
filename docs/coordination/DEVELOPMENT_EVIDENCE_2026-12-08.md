@@ -61,3 +61,13 @@ Narrative anchor: **Identity is the promise. Bytes are the evidence. Composition
 - Work against `development`; do not modify `master`.
 - Do not merge PRs, publish packages, create releases, deploy Pages, delete branches, or change credentials without the required explicit authorization.
 - Owner-directed branch reconciliation/deletion remains a separate step. The observed extra branches are recorded as policy blockers, not deletion instructions.
+
+
+## Domain validation follow-up
+
+After the workflow snapshot above, MicroBundleDomain development received two focused commits:
+
+- `f964a644536dc83cdecb0909519b192736a14d96` — portable exact-version validation now rejects `.`, `..`, and the path/URI-reserved characters rejected by the Repository artifact-address contract.
+- `cda83fab4afbbdddad95193aebb79fe996f6d1c8` — regression cases added for those invalid versions.
+
+The changed source and test files were read back from GitHub after the commits. A workflow-run lookup for the new test commit returned no runs, so **the new validation change is not yet CI-verified**. The prior Domain Pack/Test run #175 validates the earlier head only. Do not infer the new tests passed from that older run.
