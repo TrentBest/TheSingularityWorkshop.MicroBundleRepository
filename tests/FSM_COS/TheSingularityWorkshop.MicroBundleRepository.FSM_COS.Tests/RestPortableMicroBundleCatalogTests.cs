@@ -176,10 +176,11 @@ public sealed class RestPortableMicroBundleCatalogTests
         var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         var transport = new ArtifactTransport(bytes, hash);
         var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var slotStore = new InMemorySlotStore();
         var catalog = new RestPortableMicroBundleCatalog(
             repository,
             new FixedPortableMaterializer(hash, mismatchDependencyConfiguration: true),
-            new PlatformMicroBundleSlotIndex(new InMemorySlotStore()));
+            new PlatformMicroBundleSlotIndex(slotStore));
         var root = new PortableMicroBundleReference(
             "workshop:portable/materializer-fixture",
             "2.1.0",
@@ -192,6 +193,7 @@ public sealed class RestPortableMicroBundleCatalogTests
         Assert.Null(catalog.Bindings);
         Assert.False(catalog.TryResolveDomainId(root.Ontology, out _));
         Assert.False(catalog.TryResolve(987655UL, out _));
+        Assert.Empty(slotStore.Read().Assignments);
     }
 
     private sealed class FixedPortableMaterializer(
