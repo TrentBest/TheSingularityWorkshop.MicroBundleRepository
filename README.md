@@ -211,6 +211,31 @@ public interface IMicroBundleRepository
 }
 ~~~
 
+### Identity-only artifact discovery
+
+Discovery is a separate optional capability exposed by `IMicroBundleArtifactCatalog`; it does not widen the basic `IMicroBundleRepository` contract or make inventory a dependency resolver.
+
+```csharp
+public interface IMicroBundleArtifactCatalog
+{
+    ValueTask<MicroBundleArtifactListPage> ListPageAsync(
+        MicroBundleArtifactListRequest request,
+        CancellationToken cancellationToken = default);
+}
+```
+
+A request is bounded to 1–500 identities (default 100), can optionally filter by bundle ID and exact version, and accepts an opaque continuation token from the same adapter. A non-null continuation token means more results may remain—even when a filtered page contains no items. Listing returns artifact addresses only; it never downloads payload bytes or chooses a dependency revision.
+
+The REST host exposes this as:
+
+```http
+GET /api/microbundles/identities?pageSize=100
+GET /api/microbundles/identities?bundleId=2110&version=1.0.0
+GET /api/microbundles/identities?pageSize=100&continuationToken={opaque-token}
+```
+
+The Core contract, Local and Azure adapters, REST client/host, and focused tests own this behavior. It remains distinct from exact-address retrieval, Experience publication discovery, semantic dependency resolution, materialization, and FSM_COS composition. See [the domain map](docs/DOMAIN_MAP.md) for implementation evidence and remaining gaps.
+
 ### Local development
 
 `TheSingularityWorkshop.MicroBundleRepository.Local` implements the same `IMicroBundleRepository` contract using a configurable filesystem root. It requires no Azure account, credentials, or network service.
