@@ -78,7 +78,7 @@ The separate `TheSingularityWorkshop.MicroBundleRepository.FSM_COS` integration 
 5. Validates portable dependencies against the materialized Domain descriptor and runtime request projections, including exact versions and configuration bytes.
 6. Publishes the in-memory catalog generation only after the full closure passes validation.
 
-The source-integrated FSM_COS adapter suite has 23 tests. Coverage includes two-node transitive closure, slot/Domain-ID reconciliation, dependency/configuration parity, cycle handling, missing transitive artifact bytes, cancellation, digestless-root rejection, and materializer identity mismatch. The current adapter fetches an artifact once for identity verification and again for materialization; duplicate download is a known optimization seam. Slot assignments are persisted individually, so an aborted staging attempt can leave unused stable slots reserved, but it cannot publish a partial catalog generation.
+The source-integrated FSM_COS adapter suite has 23 tests. Coverage includes two-node transitive closure, slot/Domain-ID reconciliation, dependency/configuration parity, cycle handling, missing transitive artifact bytes, cancellation, digestless-root rejection, and materializer identity mismatch. A regression now proves that dependency-projection mismatch is rejected before persistent slot allocation and leaves the slot store empty. Persistent slot assignment itself remains a sequence of individual durable writes rather than a batch transaction; cancellation or storage failure during that allocation phase can leave unused slots reserved, but no partial catalog generation is published. The current adapter fetches an artifact once for identity verification and again for materialization; duplicate download is a known optimization seam.
 
 This portable source path is conditional on the development Domain/FSM_COS source contracts and is not claimed as part of the released package surface. The REST delivery package remains independent of Domain/FSM_COS.
 
@@ -105,15 +105,15 @@ A published Experience can be stored, retrieved, and read back; **portable Exper
 
 ## Exact-head evidence
 
-At development revision `a2f4899e3e79a1ab528b5c1ef83726c495108437`:
+At development revision `2798e2b1600fe6d1c03e0c8c232cc3b6d1c13b5d`:
 
-- Build/Test [#47728881251](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881251) passed: 181 standard tests and 194 source-integrated tests.
-- Package verification [#47728881222](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881222) passed, including clean-consumer validation; publication was skipped.
-- CiAi Repository Observation [#47728881217](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881217) passed.
-- Pages artifact and pinned CiAi contract validation [#47728881543](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881543) passed; deployment was skipped.
-- Sith Policy [#47728881215](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881215) failed because the live inventory contains eight branches rather than exactly `development` + `master`.
+- Build/Test [#48010865609](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865609) passed; both standard and source-integration jobs succeeded.
+- Package verification [#48010865645](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865645) passed; publication was skipped.
+- CiAi Repository Observation [#48010865649](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865649) passed.
+- Pages artifact and pinned CiAi contract validation [#48010866084](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010866084) passed; branch-pair gate and deployment were skipped.
+- Sith Policy [#48010865604](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865604) failed because the live inventory contains noncanonical branches rather than exactly `development` + `master`.
 
-The evidence above is exact to the stated revision. Later documentation-only commits trigger their own workflows; queued runs are not described as passed. No package publication or Pages deployment is implied.
+This is exact-head evidence for the implementation candidate. A later documentation-only refresh is committed at `75220283ce9032063eb1fa4672304b72441ab4ef`; no workflow run was returned for that documentation-only commit. No package publication or Pages deployment is implied.
 
 ## Explicitly out of scope
 
