@@ -47,7 +47,7 @@ public sealed class RestMicroBundleRepositoryTests
     {
         var content = new byte[] { 3, 1, 4, 1, 5, 9 };
         var hash = Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant();
-        var binding = new MicroBundleIdentityBindingDto("workshop/example", "1.2.3", hash, 81);
+        var binding = new MicroBundleIdentityBindingDto("workshop:example", "1.2.3", hash, 81);
         var artifact = new MicroBundleArtifactDto(81, "1.2.3", hash, Convert.ToBase64String(content));
         var requestCount = 0;
 
