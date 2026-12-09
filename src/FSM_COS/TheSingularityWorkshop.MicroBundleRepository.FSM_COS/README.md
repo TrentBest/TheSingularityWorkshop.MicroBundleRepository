@@ -26,8 +26,8 @@ The source of the runtime-to-portable mapping remains owned by the Domain/host i
 When the ecosystem is built with `WorkshopUseRepositorySources=true`, the additive `RestPortableMicroBundleCatalog` path is available:
 
 1. A root is supplied as canonical ontology + exact version + SHA-256.
-2. The catalog resolves that complete tuple through `IMicroBundleIdentityRepository`; it does not enumerate inventory or choose an arbitrary revision.
-3. Repository verifies the artifact bytes. The catalog retrieves the verified artifact bytes for materialization.
+2. The catalog calls `RestMicroBundleRepository.ResolveArtifactAsync` for that complete tuple; it does not enumerate inventory or choose an arbitrary revision.
+3. The REST adapter resolves the durable binding and returns it together with the artifact fetched for verification. `MicroBundleArtifact` validates the downloaded bytes against the requested SHA-256, and the catalog reuses those same bytes for materialization—there is one identity lookup and one artifact-payload fetch per closure member, not a second download.
 4. `IPortableMicroBundleArtifactMaterializer` discovers the bundle's Domain-owned numeric ID from the materialized `IPortableMicroBundle`; no numeric ID is supplied in advance.
 5. The catalog validates the complete portable dependency projection against provisional, non-persistent slot values, including both Domain numeric dependency projections, exact versions, and configuration bytes.
 6. Only after that validation passes does FSM_COS independently allocate stable platform-local ontology slots, record the explicit slot ↔ Domain ID bindings, and publish the staged catalog generation.
@@ -40,7 +40,7 @@ The portable interface and catalog are source-integration-only for now because t
 
 Dependency-projection and duplicate-Domain-ID failures are detected before any persistent slot assignment is written. Slot allocation itself is still a sequence of individually durable compare-and-swap writes rather than one batch transaction; cancellation or a storage failure during that short allocation phase can leave unused slots reserved. In all cases, no partially materialized catalog generation is published or activated. A future batch slot transaction can tighten the remaining persistence boundary.
 
-The REST identity resolver currently verifies artifact bytes while resolving the identity, and the catalog then fetches the bytes for materialization. That means the current first slice can download each artifact twice. This is an optimization seam, not a correctness shortcut: byte verification remains mandatory.
+The REST identity resolver exposes `ResolveArtifactAsync`, which returns the verified `MicroBundleIdentityBinding` and its `MicroBundleArtifact` together. The portable catalog consumes that result directly, avoiding a duplicate artifact-payload transfer while preserving the `MicroBundleArtifact` SHA-256 validation. The REST-specific regression verifies the two-request identity-plus-payload exchange; the two-artifact closure regression verifies four total requests rather than the former six.
 
 ## Assembly materialization
 
