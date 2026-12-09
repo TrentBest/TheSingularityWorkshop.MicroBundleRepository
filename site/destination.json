@@ -56,6 +56,16 @@
       "source": "docs/IDENTITY_RECONCILIATION.md"
     },
     {
+      "claim": "The portable catalog validates the complete materialized dependency projection before persistent platform-slot allocation; a mismatch regression proves no slot assignment is written.",
+      "classification": "verified",
+      "source": "tests/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS.Tests/RestPortableMicroBundleCatalogTests.cs",
+      "evidence": {
+        "implementation": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/0008e4fdaefe5f2085b54efd4436f80f7887e645",
+        "regression": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/7f49528d5963a3cec0e29b14591389a8e4bc2c19",
+        "validation": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865609"
+      }
+    },
+    {
       "claim": "The additive portable FSM_COS catalog is source-integrated and requires digest pins.",
       "classification": "implemented",
       "source": "src/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS/RestPortableMicroBundleCatalog.cs"
@@ -85,14 +95,15 @@
       "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/24"
     },
     {
-      "claim": "At development revision a2f4899e3e79a1ab528b5c1ef83726c495108437, standard tests (181/181), source-integrated tests (194/194), package verification, CiAi repository observation, and Pages artifact/contract validation passed. Sith Policy failed only because eight branches remain; package publication and Pages deployment were skipped.",
+      "claim": "At development revision 2798e2b1600fe6d1c03e0c8c232cc3b6d1c13b5d, standard and source-integration Build/Test, package verification, CiAi repository observation, and Pages artifact/contract validation passed. Sith Policy reported noncanonical branches; package publication and Pages deployment were skipped.",
       "classification": "verified",
-      "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881251",
+      "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865609",
       "evidence": {
-        "package": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881222",
-        "ciai": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881217",
-        "pages": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881543",
-        "sith": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/47728881215"
+        "package": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865645",
+        "ciai": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865649",
+        "pages": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010866084",
+        "sith": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865604",
+        "commit": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/2798e2b1600fe6d1c03e0c8c232cc3b6d1c13b5d"
       }
     }
   ],
