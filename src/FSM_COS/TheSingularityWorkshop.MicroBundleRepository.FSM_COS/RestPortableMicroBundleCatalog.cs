@@ -89,21 +89,18 @@ public sealed class RestPortableMicroBundleCatalog : IMicroBundleCatalog
                 reference.Ontology,
                 reference.Version,
                 reference.Sha256);
-            var repositoryBinding = await _repository.ResolveAsync(identity, cancellationToken);
-            if (repositoryBinding is null)
+            var resolution = await _repository.ResolveArtifactAsync(identity, cancellationToken);
+            if (resolution is null)
                 throw new InvalidOperationException(
                     $"The Repository has no immutable artifact binding for '{reference.Ontology}' version '{reference.Version}'.");
 
+            var repositoryBinding = resolution.Binding;
+            var artifact = resolution.Artifact;
             if (repositoryBinding.Identity != identity ||
                 !string.Equals(repositoryBinding.Address.Version, reference.Version, StringComparison.Ordinal) ||
                 !string.Equals(repositoryBinding.Address.ContentHash, reference.Sha256, StringComparison.Ordinal))
                 throw new InvalidOperationException(
                     $"The Repository returned an artifact binding that differs from portable reference '{reference.Ontology}'.");
-
-            var artifact = await _repository.GetAsync(repositoryBinding.Address, cancellationToken);
-            if (artifact is null)
-                throw new InvalidOperationException(
-                    $"The Repository artifact for '{reference.Ontology}' version '{reference.Version}' disappeared after identity resolution.");
 
             if (!string.Equals(artifact.Address.Version, reference.Version, StringComparison.Ordinal) ||
                 !string.Equals(artifact.Address.ContentHash, reference.Sha256, StringComparison.Ordinal))
