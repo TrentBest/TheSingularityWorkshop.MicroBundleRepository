@@ -131,8 +131,11 @@ public sealed class RestMicroBundleRepository : IMicroBundleIdentityRepository, 
         return binding;
     }
 
-    /// <summary>Resolves a complete portable revision identity to its repository-local binding.</summary>
-    public async ValueTask<MicroBundleIdentityBinding?> ResolveAsync(
+    /// <summary>
+    /// Resolves a complete portable revision and returns the artifact bytes fetched and verified
+    /// during that resolution, so materializers do not need to download the same payload again.
+    /// </summary>
+    public async ValueTask<RestMicroBundleArtifactResolution?> ResolveArtifactAsync(
         MicroBundleArtifactIdentity identity,
         CancellationToken cancellationToken = default)
     {
@@ -150,8 +153,19 @@ public sealed class RestMicroBundleRepository : IMicroBundleIdentityRepository, 
         var binding = ToBinding(dto);
         if (binding.Identity != identity)
             throw new InvalidOperationException("The repository REST API returned a different portable identity.");
-        await VerifyArtifactAsync(binding, expectedContent: null, cancellationToken);
-        return binding;
+
+        var artifact = await GetAsync(binding.Address, cancellationToken)
+            ?? throw new InvalidDataException("The repository identity binding points to a missing artifact.");
+        return new RestMicroBundleArtifactResolution(binding, artifact);
+    }
+
+    /// <summary>Resolves a complete portable revision identity to its durable local binding.</summary>
+    public async ValueTask<MicroBundleIdentityBinding?> ResolveAsync(
+        MicroBundleArtifactIdentity identity,
+        CancellationToken cancellationToken = default)
+    {
+        var resolution = await ResolveArtifactAsync(identity, cancellationToken);
+        return resolution?.Binding;
     }
 
     /// <summary>Resolves a repository-local numeric ID to its exact portable revision binding.</summary>
@@ -231,3 +245,8 @@ public sealed class RestMicroBundleRepository : IMicroBundleIdentityRepository, 
         }
     }
 }
+
+/// <summary>A portable identity binding paired with the immutable bytes fetched for that identity.</summary>
+public sealed record RestMicroBundleArtifactResolution(
+    MicroBundleIdentityBinding Binding,
+    MicroBundleArtifact Artifact);
