@@ -62,13 +62,23 @@
       "evidence": {
         "implementation": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/0008e4fdaefe5f2085b54efd4436f80f7887e645",
         "regression": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/7f49528d5963a3cec0e29b14591389a8e4bc2c19",
-        "validation": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865609"
+        "validation": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48236832958"
       }
     },
     {
       "claim": "The additive portable FSM_COS catalog is source-integrated and requires digest pins.",
       "classification": "implemented",
       "source": "src/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS/RestPortableMicroBundleCatalog.cs"
+    },
+    {
+      "claim": "Portable identity resolution returns the verified artifact with its binding; FSM_COS reuses those bytes instead of downloading the artifact payload a second time.",
+      "classification": "verified",
+      "source": "src/REST/TheSingularityWorkshop.MicroBundleRepository.Rest/RestMicroBundleRepository.cs",
+      "evidence": {
+        "restRegression": "tests/REST/TheSingularityWorkshop.MicroBundleRepository.Rest.Tests/RestMicroBundleRepositoryTests.cs",
+        "closureRegression": "tests/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS.Tests/RestPortableMicroBundleCatalogTests.cs",
+        "validation": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48236832958"
+      }
     },
     {
       "claim": "The typed Experience producer uploads opaque bytes with the Workshop credential and verifies exact artifact and publication-pointer readback.",
@@ -95,7 +105,7 @@
       "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/24"
     },
     {
-      "claim": "At development revision 2798e2b1600fe6d1c03e0c8c232cc3b6d1c13b5d, standard and source-integration Build/Test, package verification, CiAi repository observation, and Pages artifact/contract validation passed. Sith Policy reported noncanonical branches; package publication and Pages deployment were skipped.",
+      "claim": "At development revision 692515fc720a96fadb5151d59780cb95843b9cab, standard and source-integration Build/Test, package verification, CiAi repository observation, and Pages artifact/contract validation passed. Sith Policy reported six noncanonical branches; package publication and Pages deployment were skipped.",
       "classification": "verified",
       "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865609",
       "evidence": {
@@ -103,7 +113,7 @@
         "ciai": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865649",
         "pages": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010866084",
         "sith": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865604",
-        "commit": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/2798e2b1600fe6d1c03e0c8c232cc3b6d1c13b5d"
+        "commit": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/692515fc720a96fadb5151d59780cb95843b9cab"
       }
     }
   ],
