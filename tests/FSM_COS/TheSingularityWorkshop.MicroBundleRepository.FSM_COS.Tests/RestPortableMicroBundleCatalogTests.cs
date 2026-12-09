@@ -40,7 +40,7 @@ public sealed class RestPortableMicroBundleCatalogTests
         Assert.True(catalog.TryResolve(rootDomainId, root.Version, out var resolvedRoot));
         Assert.NotNull(resolvedRoot);
         Assert.Equal(hash, bindings.Bindings.Single(binding => binding.CanonicalOntology == root.Ontology).VerifiedSha256);
-        Assert.Equal(6, transport.RequestCount);
+        Assert.Equal(4, transport.RequestCount);
     }
 
     [Fact]
@@ -140,7 +140,7 @@ public sealed class RestPortableMicroBundleCatalogTests
         Assert.Equal(987655UL, rootDomainId);
         Assert.True(catalog.TryResolveDomainId("workshop:portable/dependency-fixture", out var dependencyDomainId));
         Assert.Equal(987656UL, dependencyDomainId);
-        Assert.Equal(6, transport.RequestCount);
+        Assert.Equal(4, transport.RequestCount);
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public sealed class RestPortableMicroBundleCatalogTests
             () => catalog.PreloadClosureAsync([root]));
 
         Assert.Contains("identity binding points to a missing artifact", error.Message);
-        Assert.Equal(5, transport.RequestCount);
+        Assert.Equal(4, transport.RequestCount);
         Assert.Null(catalog.Bindings);
         Assert.False(catalog.TryResolveDomainId(root.Ontology, out _));
         Assert.False(catalog.TryResolve(987655UL, out _));
