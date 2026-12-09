@@ -70,7 +70,8 @@ h1{font-size:clamp(2.6rem,6.2vw,6.2rem);line-height:.91;letter-spacing:-.065em;m
 <p class="lead">The repository computes or verifies SHA-256 at the artifact boundary. A mismatch is a rejection, not a warning that can be waved through.</p>
 <p class="copy">A digest proves byte identity. It does not authenticate a publisher or grant permission to publish. Mutations require the Workshop publisher credential; the public read path does not grant write authority.</p>
 <div class="identity"><span>Expected</span><strong>SHA-256 pinned by the request</strong><span>Observed</span><strong>SHA-256 computed from bytes</strong><span>Decision</span><strong>match → deliver / mismatch → fail closed</strong></div>
-<div class="identity"><span>Corrupt cache repair</span><strong>verified origin → atomic local repair</strong><span>Ordinary repository write</span><strong>create-only · conflicting bytes fail closed</strong></div>
+<div class="identity"><span>Corrupt cache repair</span><strong>verified origin → atomic local repair</strong><span>Ordinary repository write</span><strong>create-only · conflicting bytes fail closed</strong><span>Preload validation</span><strong>dependency projection before slot allocation</strong><span>Projection mismatch</span><strong>reject · no durable slots written</strong></div>
+<p class="disclaimer">After validation, successful slot assignments are still individual durable writes, not one batch transaction. An interruption during allocation may reserve unused slots, but no partial catalog generation is published.</p>
 <p class="disclaimer">Cache recovery replaces only a corrupt local cache copy after the origin bytes validate against the same immutable address. It does not rewrite the source artifact.</p>
 <div class="actions"><button class="btn primary next">Take the handoff →</button></div>
 </section>
@@ -81,7 +82,7 @@ h1{font-size:clamp(2.6rem,6.2vw,6.2rem);line-height:.91;letter-spacing:-.065em;m
 <div class="actions"><a class="btn primary" href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/tree/development/docs">Open technical dossier ↗</a><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/24">Portable identity issue ↗</a><a class="btn" href="https://github.com/TrentBest/ConstructorBots">ConstructorBots · RTS construction simulation ↗</a></div>
 </section>
 <div class="progress"><div class="track"><div class="fill" id="fill"></div></div><span class="count" id="count">01 / 05</span></div>
-<div class="stepnav" aria-label="Choose an opening scene"><button class="dot" aria-label="Arrival" aria-current="true">1</button><button class="dot" aria-label="Identity">2</button><button class="dot" aria-label="Verification">3</button><button class="dot" aria-label="Composition">4</button><button class="dot" aria-label="Explore">5</button></div>
+<div class="stepnav" aria-label="Choose an opening scene"><button class="dot" aria-label="Arrival" aria-current="true">1</button><button class="dot" aria-label="Purpose">2</button><button class="dot" aria-label="Composition">3</button><button class="dot" aria-label="Proof">4</button><button class="dot" aria-label="Handoff">5</button></div>
 </section>
 <aside class="aside">
 <section class="console"><div class="eyebrow">Operational evidence</div><h3>Development signal board</h3><div class="status-grid">
@@ -101,7 +102,7 @@ h1{font-size:clamp(2.6rem,6.2vw,6.2rem);line-height:.91;letter-spacing:-.065em;m
 <div class="trace"><span>Producer</span><b>RestExperiencePublisher</b></div>
 <div class="trace"><span>Consumer</span><b>RestExperienceClient</b></div>
 <div class="trace"><span>Local lifecycle</span><b>Upload → publish → retrieve → unpublish → retain</b></div>
-<p class="disclaimer">Opaque bytes only. Exact-head Build/Test #769 and Package #757 passed at source 565538b909b4303dba60dfd4fc30440f363781f2; the Local lifecycle is tested. The producing host owns serialization, and host activation remains a separate, unverified consumer responsibility.</p>
+<p class="disclaimer">Opaque bytes only. Exact-head Build/Test <a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865609">#48010865609</a> and Package <a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865645">#48010865645</a> passed at <a href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/2798e2b1600fe6d1c03e0c8c232cc3b6d1c13b5d">2798e2b</a>; the Local lifecycle is tested. The producing host owns serialization, and host activation remains a separate, unverified consumer responsibility.</p>
 </section>
 <section class="console"><h3>Build provenance</h3><p id="build-provenance" class="provenance">Loading the exact Pages build identity…</p><p><a href="./destination.json">Destination declaration ↗</a> · <a href="./repository.json">CiAi manifest ↗</a> · <a href="./progress.json">Progress declaration ↗</a></p></section>
 </aside>
