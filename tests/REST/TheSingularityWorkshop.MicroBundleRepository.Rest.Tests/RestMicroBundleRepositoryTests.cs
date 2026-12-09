@@ -43,6 +43,49 @@ public sealed class RestMicroBundleRepositoryTests
     }
 
     [Fact]
+    public async Task ResolveArtifactAsync_returns_verified_artifact_without_a_second_payload_fetch()
+    {
+        var content = new byte[] { 3, 1, 4, 1, 5, 9 };
+        var hash = Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant();
+        var binding = new MicroBundleIdentityBindingDto("workshop/example", "1.2.3", hash, 81);
+        var artifact = new MicroBundleArtifactDto(81, "1.2.3", hash, Convert.ToBase64String(content));
+        var requestCount = 0;
+
+        var transport = new StubTransport(request =>
+        {
+            requestCount++;
+            if (request.Uri.AbsolutePath.EndsWith("/api/microbundles/identity", StringComparison.Ordinal))
+            {
+                Assert.Equal("GET", request.Method);
+                Assert.Contains("ontology=workshop%3Aexample", request.Uri.Query, StringComparison.Ordinal);
+                return new RestResponse(
+                    200,
+                    "OK",
+                    new Dictionary<string, string>(),
+                    JsonSerializer.Serialize(binding));
+            }
+
+            Assert.Equal("GET", request.Method);
+            Assert.Equal($"https://repository.test/api/microbundles/81/1.2.3/{hash}", request.Uri.ToString());
+            return new RestResponse(
+                200,
+                "OK",
+                new Dictionary<string, string>(),
+                JsonSerializer.Serialize(artifact));
+        });
+
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.test/"), transport);
+        var identity = new MicroBundleArtifactIdentity("workshop:example", "1.2.3", hash);
+
+        var resolution = await repository.ResolveArtifactAsync(identity);
+
+        Assert.NotNull(resolution);
+        Assert.Equal(identity, resolution!.Binding.Identity);
+        Assert.Equal(content, resolution.Artifact.Content.ToArray());
+        Assert.Equal(2, requestCount);
+    }
+
+    [Fact]
     public async Task GetAsync_returns_null_for_not_found()
     {
         var transport = new StubTransport(_ =>
