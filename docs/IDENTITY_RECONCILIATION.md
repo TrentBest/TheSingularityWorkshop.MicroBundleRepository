@@ -71,14 +71,14 @@ The integrated implementation includes durable filesystem/Azure bindings, additi
 
 The separate `TheSingularityWorkshop.MicroBundleRepository.FSM_COS` integration package retains its numeric compatibility catalog and has an additive source-integration portable path. With `WorkshopUseRepositorySources=true`, `RestPortableMicroBundleCatalog`:
 
-1. Resolves digest-pinned portable roots and transitive dependencies through the complete `IMicroBundleIdentityRepository.ResolveAsync(MicroBundleArtifactIdentity)` tuple.
-2. Verifies Repository bytes and materializes `IPortableMicroBundle` without requiring a preassigned Domain ID.
+1. Resolves digest-pinned portable roots and transitive dependencies through `RestMicroBundleRepository.ResolveArtifactAsync(MicroBundleArtifactIdentity)`; the returned resolution pairs the complete identity binding with the artifact bytes fetched for that identity.
+2. Reuses the returned `MicroBundleArtifact` for materialization. Its constructor validates the actual downloaded bytes against the address SHA-256, so the materialization path performs one identity lookup and one artifact-payload fetch per closure member without repeating the payload transfer.
 3. Independently validates the materialized portable ontology, exact version, and any supplied digest against the verified artifact.
 4. Allocates platform-local ontology slots and records explicit slot ↔ Domain-ID bindings.
 5. Validates portable dependencies against the materialized Domain descriptor and runtime request projections, including exact versions and configuration bytes.
 6. Publishes the in-memory catalog generation only after the full closure passes validation.
 
-The source-integrated FSM_COS adapter suite has 23 tests. Coverage includes two-node transitive closure, slot/Domain-ID reconciliation, dependency/configuration parity, cycle handling, missing transitive artifact bytes, cancellation, digestless-root rejection, and materializer identity mismatch. A regression now proves that dependency-projection mismatch is rejected before persistent slot allocation and leaves the slot store empty. Persistent slot assignment itself remains a sequence of individual durable writes rather than a batch transaction; cancellation or storage failure during that allocation phase can leave unused slots reserved, but no partial catalog generation is published. The current adapter fetches an artifact once for identity verification and again for materialization; duplicate download is a known optimization seam.
+The source-integrated FSM_COS adapter suite has 23 tests. Coverage includes two-node transitive closure, slot/Domain-ID reconciliation, dependency/configuration parity, cycle handling, missing transitive artifact bytes, cancellation, digestless-root rejection, and materializer identity mismatch. A regression proves that dependency-projection mismatch is rejected before persistent slot allocation and leaves the slot store empty. The REST suite additionally proves `ResolveArtifactAsync` returns a hash-verified artifact with one identity lookup plus one payload fetch; the two-artifact closure regression now expects four requests rather than six. Persistent slot assignment itself remains a sequence of individual durable writes rather than a batch transaction; cancellation or storage failure during that allocation phase can leave unused slots reserved, but no partial catalog generation is published.
 
 This portable source path is conditional on the development Domain/FSM_COS source contracts and is not claimed as part of the released package surface. The REST delivery package remains independent of Domain/FSM_COS.
 
@@ -105,15 +105,15 @@ A published Experience can be stored, retrieved, and read back; **portable Exper
 
 ## Exact-head evidence
 
-At development revision `2798e2b1600fe6d1c03e0c8c232cc3b6d1c13b5d`:
+At development revision `692515fc720a96fadb5151d59780cb95843b9cab`:
 
-- Build/Test [#48010865609](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865609) passed; both standard and source-integration jobs succeeded.
-- Package verification [#48010865645](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865645) passed; publication was skipped.
-- CiAi Repository Observation [#48010865649](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865649) passed.
-- Pages artifact and pinned CiAi contract validation [#48010866084](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010866084) passed; branch-pair gate and deployment were skipped.
-- Sith Policy [#48010865604](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865604) failed because the live inventory contains noncanonical branches rather than exactly `development` + `master`.
+- Build/Test [#48236832958](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48236832958) passed; both standard and source-integration jobs succeeded.
+- Package verification [#48236833174](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48236833174) passed; package publication was skipped.
+- CiAi Repository Observation [#48236832921](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48236832921) passed.
+- Pages artifact and pinned CiAi contract validation [#48236833549](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48236833549) passed; branch-pair gate and deployment were skipped.
+- Sith Policy [#48236833018](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48236833018) failed because the live inventory contains six noncanonical branches rather than exactly `development` + `master`.
 
-This is exact-head evidence for the implementation candidate. A later documentation-only refresh is committed at `75220283ce9032063eb1fa4672304b72441ab4ef`; no workflow run was returned for that documentation-only commit. No package publication or Pages deployment is implied.
+This is exact-head evidence for the single-fetch implementation candidate. Documentation and Pages-source refreshes are subsequent commits and require their own exact-revision workflow evidence. No package publication or Pages deployment is implied.
 
 ## Explicitly out of scope
 
@@ -134,11 +134,10 @@ Those require their owning contracts and explicit policy.
 2. Add the portable Experience manifest → host interpretation → FSM_COS activation path without serializing Repository handles or runtime slots.
 3. Prove full consumer composition across Repository → platform cache → FSM_COS → Domain runtime, including transitive dependencies and legacy numeric compatibility.
 4. Prove local-slot persistence/restart, collision handling, concurrent registration, and failed-stage reservation behavior.
-5. Remove the duplicate artifact download between identity verification and materialization without weakening the verification boundary.
-6. Complete live Azure operational proof, including conditional-write/concurrency behavior.
-7. Verify deployed Kestrel/proxy/chunked request-size enforcement, cancellation, and complete REST failure mapping.
-8. Review assembly load-context isolation and host execution policy.
-9. Keep package publication, release, and Pages deployment separately gated until explicitly authorized.
+5. Complete live Azure operational proof, including conditional-write/concurrency behavior.
+6. Verify deployed Kestrel/proxy/chunked request-size enforcement, cancellation, and complete REST failure mapping.
+7. Review assembly load-context isolation and host execution policy.
+8. Keep package publication, release, and Pages deployment separately gated until explicitly authorized.
 
 ## Related
 
