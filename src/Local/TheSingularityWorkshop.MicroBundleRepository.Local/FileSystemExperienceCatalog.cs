@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using TheSingularityWorkshop.MicroBundleRepository.Core;
 
@@ -23,11 +24,17 @@ public sealed class FileSystemExperienceCatalog : IExperienceCatalog
     private readonly string _root;
     private readonly string _publicationRoot;
     private readonly string _lockPath;
+    private readonly TimeSpan _lockTimeout;
+    private static readonly TimeSpan LockRetryInterval = TimeSpan.FromMilliseconds(25);
 
     /// <summary>Creates a publication catalog rooted at the supplied directory.</summary>
-    public FileSystemExperienceCatalog(string root)
+    public FileSystemExperienceCatalog(string root, TimeSpan? lockTimeout = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(root);
+        _lockTimeout = lockTimeout ?? TimeSpan.FromSeconds(10);
+        if (_lockTimeout <= TimeSpan.Zero)
+            throw new ArgumentOutOfRangeException(nameof(lockTimeout), "The publication lock timeout must be positive.");
+
         _root = Path.GetFullPath(root);
         _publicationRoot = Path.Combine(_root, PublicationDirectoryName);
         _lockPath = Path.Combine(_root, LockFileName);
@@ -161,6 +168,7 @@ public sealed class FileSystemExperienceCatalog : IExperienceCatalog
 
     private async Task<FileStream> AcquireLockAsync(CancellationToken cancellationToken)
     {
+        var started = Stopwatch.GetTimestamp();
         while (true)
         {
             cancellationToken.ThrowIfCancellationRequested();
@@ -174,9 +182,19 @@ public sealed class FileSystemExperienceCatalog : IExperienceCatalog
                     bufferSize: 1,
                     options: FileOptions.WriteThrough);
             }
-            catch (IOException)
+            catch (IOException exception)
             {
-                await Task.Delay(TimeSpan.FromMilliseconds(25), cancellationToken);
+                var remaining = _lockTimeout - Stopwatch.GetElapsedTime(started);
+                if (remaining <= TimeSpan.Zero)
+                {
+                    throw new IOException(
+                        $"Timed out after {_lockTimeout} waiting for the Experience publication catalog lock.",
+                        exception);
+                }
+
+                await Task.Delay(
+                    remaining < LockRetryInterval ? remaining : LockRetryInterval,
+                    cancellationToken);
             }
         }
     }
