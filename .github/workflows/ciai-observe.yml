@@ -50,7 +50,7 @@ jobs:
         run: |
           set -euo pipefail
           api_url="https://api.github.com/repos/${TARGET_REPOSITORY}/actions/runs?head_sha=${TARGET_SHA}&per_page=100"
-          for attempt in $(seq 1 90); do
+          for attempt in $(seq 1 180); do
             runs=$(curl --fail --silent --show-error \
               -H "Accept: application/vnd.github+json" \
               -H "Authorization: Bearer ${GH_TOKEN}" \
@@ -58,13 +58,13 @@ jobs:
               "${api_url}")
             build_status=$(jq -r '[.workflow_runs[] | select(.head_sha == env.TARGET_SHA and .path == ".github/workflows/build.yml")] | sort_by(.run_number) | last | .status // "missing"' <<< "${runs}")
             package_status=$(jq -r '[.workflow_runs[] | select(.head_sha == env.TARGET_SHA and .path == ".github/workflows/package.yml")] | sort_by(.run_number) | last | .status // "missing"' <<< "${runs}")
-            echo "Attempt ${attempt}/90: Build and Test=${build_status}; Package=${package_status}"
+            echo "Attempt ${attempt}/180: Build and Test=${build_status}; Package=${package_status}"
             if [[ "${build_status}" == "completed" && "${package_status}" == "completed" ]]; then
               exit 0
             fi
             sleep 10
           done
-          echo "Timed out waiting for Build and Package workflows for ${TARGET_SHA}." >&2
+          echo "Timed out after 30 minutes waiting for Build and Package workflows for ${TARGET_SHA}." >&2
           exit 1
 
       - name: Observe this repository's CI evidence
