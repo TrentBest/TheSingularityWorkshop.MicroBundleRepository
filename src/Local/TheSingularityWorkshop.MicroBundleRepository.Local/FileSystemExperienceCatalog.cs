@@ -43,33 +43,47 @@ public sealed class FileSystemExperienceCatalog : IExperienceCatalog
         cancellationToken.ThrowIfCancellationRequested();
 
         var path = GetPublicationPath(experienceId);
-        if (!File.Exists(path))
-            return null;
-
-        await using var stream = new FileStream(
-            path,
-            FileMode.Open,
-            FileAccess.Read,
-            FileShare.Read | FileShare.Delete,
-            bufferSize: 4096,
-            options: FileOptions.Asynchronous | FileOptions.SequentialScan);
-
-        var publication = await JsonSerializer.DeserializeAsync<ExperiencePublication>(
-            stream, JsonOptions, cancellationToken);
-
-        if (publication?.Address is null || publication.ExperienceId != experienceId)
-            throw new InvalidDataException("The persisted Experience publication is invalid or does not match its catalog key.");
-
         try
         {
-            FileSystemExperienceRepository.ValidateAddress(publication.Address);
-        }
-        catch (ArgumentException exception)
-        {
-            throw new InvalidDataException("The persisted Experience publication contains an invalid artifact address.", exception);
-        }
+            // Open directly rather than checking File.Exists first: an unpublish may
+            // remove the pointer between an existence check and the subsequent open.
+            await using var stream = new FileStream(
+                path,
+                FileMode.Open,
+                FileAccess.Read,
+                FileShare.Read | FileShare.Delete,
+                bufferSize: 4096,
+                options: FileOptions.Asynchronous | FileOptions.SequentialScan);
 
-        return publication;
+            var publication = await JsonSerializer.DeserializeAsync<ExperiencePublication>(
+                stream, JsonOptions, cancellationToken);
+
+            if (publication?.Address is null || publication.ExperienceId != experienceId)
+                throw new InvalidDataException("The persisted Experience publication is invalid or does not match its catalog key.");
+
+            try
+            {
+                FileSystemExperienceRepository.ValidateAddress(publication.Address);
+            }
+            catch (ArgumentException exception)
+            {
+                throw new InvalidDataException("The persisted Experience publication contains an invalid artifact address.", exception);
+            }
+
+            return publication;
+        }
+        catch (FileNotFoundException)
+        {
+            return null;
+        }
+        catch (DirectoryNotFoundException)
+        {
+            return null;
+        }
+        catch (JsonException exception)
+        {
+            throw new InvalidDataException("The persisted Experience publication is malformed.", exception);
+        }
     }
 
     /// <inheritdoc />
