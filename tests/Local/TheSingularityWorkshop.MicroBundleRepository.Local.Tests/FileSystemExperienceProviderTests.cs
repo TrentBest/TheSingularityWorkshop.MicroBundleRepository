@@ -215,6 +215,49 @@ public sealed class FileSystemExperienceProviderTests
         Assert.Contains(stored.Address, publications.Select(publication => publication.Address));
     }
 
+    [Fact]
+    public async Task Catalog_readers_tolerate_concurrent_publish_and_unpublish()
+    {
+        using var directory = new TemporaryDirectory();
+        var writer = new FileSystemExperienceCatalog(directory.Path);
+        var reader = new FileSystemExperienceCatalog(directory.Path);
+        var first = new ExperiencePublication(CreateArtifact(3010, "1.0.0", "first"u8.ToArray()).Address);
+        var second = new ExperiencePublication(CreateArtifact(3010, "2.0.0", "second"u8.ToArray()).Address);
+        await writer.PublishAsync(first);
+
+        var readTask = Task.Run(async () =>
+        {
+            for (var index = 0; index < 200; index++)
+            {
+                var publication = await reader.GetPublishedAsync(3010);
+                Assert.True(publication is null || publication.ExperienceId == 3010);
+            }
+        });
+
+        var writeTask = Task.Run(async () =>
+        {
+            for (var index = 0; index < 50; index++)
+            {
+                await writer.UnpublishAsync(3010);
+                await writer.PublishAsync(index % 2 == 0 ? second : first);
+            }
+        });
+
+        await Task.WhenAll(readTask, writeTask);
+    }
+
+    [Fact]
+    public async Task Catalog_rejects_malformed_publication_json()
+    {
+        using var directory = new TemporaryDirectory();
+        var path = Path.Combine(directory.Path, "publications", "3010.publication.json");
+        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+        await File.WriteAllTextAsync(path, "{not-json");
+
+        await Assert.ThrowsAsync<InvalidDataException>(() =>
+            new FileSystemExperienceCatalog(directory.Path).GetPublishedAsync(3010).AsTask());
+    }
+
     private static ExperienceArtifact CreateArtifact(ulong experienceId, string version, byte[] content)
     {
         var hash = Convert.ToHexString(SHA256.HashData(content)).ToLowerInvariant();
