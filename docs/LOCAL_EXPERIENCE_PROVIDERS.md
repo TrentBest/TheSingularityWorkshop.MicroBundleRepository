@@ -31,7 +31,7 @@ Reads return null for a missing artifact and reconstruct an `ExperienceArtifact`
 
 `FileSystemExperienceCatalog` stores each mutable pointer as JSON beneath `publications/`, independently of immutable artifact bytes. Publishing writes a temporary document, flushes it, then replaces the pointer in the same directory. Unpublishing removes only the pointer; it does not delete the referenced artifact.
 
-Catalog writers coordinate through an exclusive lock file, including across cooperating processes on a local filesystem. Updates are serialized and the last successful replacement wins. The Core interface has no expected-current-value or compare-and-swap argument, so the provider does not claim optimistic concurrency control or conflict detection. Readers do not take the writer lock; on filesystems with atomic same-directory rename semantics they observe a complete old or new pointer, not a partially written JSON document.
+Catalog writers coordinate through an exclusive lock file, including across cooperating processes on a local filesystem. Updates are serialized and the last successful replacement wins. The Core interface has no expected-current-value or compare-and-swap argument, so the provider does not claim optimistic concurrency control or conflict detection. Readers do not take the writer lock; they open the pointer directly (without a separate existence check), so a concurrent unpublish is observed as an absent pointer rather than a check/open race. On filesystems with atomic same-directory rename semantics they observe a complete old or new pointer, not a partially written JSON document. Malformed persisted JSON or an invalid pointer address fails as invalid data.
 
 The lock and rename behavior is intended for local filesystems. Do not assume equivalent locking/atomicity on arbitrary network filesystems. File contents are flushed before rename, but the provider does not fsync the parent directory and does not claim immunity to every sudden-power-loss or filesystem-metadata failure. The configured root must be controlled by the hosting application; lexical path validation is not a defense against an attacker who can replace directories with symlinks.
 
@@ -45,6 +45,6 @@ The lock and rename behavior is intended for local filesystems. Do not assume eq
 - cancellation and concurrent create-only artifact writers;
 - publication-pointer persistence and replacement across provider instances;
 - unpublish preserving immutable artifact bytes;
-- cancellation and concurrent publication writes producing a complete pointer document.
+- cancellation, concurrent publication writes producing a complete pointer document, and concurrent readers tolerating pointer removal.
 
 The Local provider implements storage and publication contracts only. It does not prove portable Experience-manifest interpretation, MicroBundle dependency resolution, FSM_COS composition, or host activation. Those remain separate integration responsibilities.
