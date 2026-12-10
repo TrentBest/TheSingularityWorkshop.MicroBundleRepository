@@ -2,9 +2,9 @@
   "schema": "workshop.pages-destination.v1",
   "destinationId": "microbundle-repository",
   "repository": "TrentBest/TheSingularityWorkshop.MicroBundleRepository",
-  "purpose": "Store, resolve, verify, and deliver immutable MicroBundle artifacts while keeping repository storage identity separate from portable capability identity and runtime composition.",
+  "purpose": "Store, resolve, verify, and deliver immutable MicroBundle and Experience artifacts while keeping repository storage identity separate from portable capability identity and runtime composition.",
   "ownership": {
-    "repository": "Immutable artifact storage, portable-to-local identity binding, byte verification, REST delivery, and publisher authorization.",
+    "repository": "Immutable MicroBundle and Experience artifact bytes, portable-to-private storage binding, SHA-256 verification, REST delivery, filesystem/Azure provider implementations, publication pointers, and publisher authorization.",
     "notOwned": [
       "Capability semantics and dependency meaning",
       "Dependency closure and runtime composition",
@@ -35,7 +35,7 @@
       "id": "proof",
       "title": "The bytes are verified",
       "classification": "verified",
-      "purpose": "Show fail-closed SHA-256 verification, create-only persistence, scoped cache repair, and exact-revision workflow evidence."
+      "purpose": "Show fail-closed SHA-256 verification, create-only artifact persistence, separate publication pointers, bounded catalog locking, scoped cache repair, and exact-revision workflow evidence."
     },
     {
       "id": "handoff",
@@ -105,16 +105,39 @@
       "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/issues/24"
     },
     {
-      "claim": "At development revision 692515fc720a96fadb5151d59780cb95843b9cab, standard and source-integration Build/Test, package verification, CiAi repository observation, and Pages artifact/contract validation passed. Sith Policy reported six noncanonical branches; package publication and Pages deployment were skipped.",
+      "claim": "At development revision 77b27d9b84dcd990d1eec4da1c4ab3bab8d2e619, standard/source-integration Build/Test, package verification, CiAi observation, and Pages artifact/manifest validation passed. Sith Policy remains fail-closed because noncanonical branches remain; package publication and Pages deployment were skipped.",
       "classification": "verified",
-      "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865609",
+      "source": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48469187041",
       "evidence": {
-        "package": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865645",
-        "ciai": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865649",
-        "pages": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010866084",
-        "sith": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48010865604",
-        "commit": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/692515fc720a96fadb5151d59780cb95843b9cab"
+        "package": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48469186991",
+        "ciai": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48469187067",
+        "pages": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48469187376",
+        "sith": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48469187026",
+        "commit": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/77b27d9b84dcd990d1eec4da1c4ab3bab8d2e619"
       }
+    },
+    {
+      "claim": "The Local Experience repository stores immutable SHA-256-addressed bytes with create-only writes, verifies existing bytes on retry, and refuses conflicting content at an existing address.",
+      "classification": "verified",
+      "source": "docs/LOCAL_EXPERIENCE_PROVIDERS.md",
+      "evidence": {
+        "tests": "tests/Local/TheSingularityWorkshop.MicroBundleRepository.Local.Tests/FileSystemExperienceProviderTests.cs",
+        "validation": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48469187041"
+      }
+    },
+    {
+      "claim": "The Local Experience catalog stores a mutable publication pointer separately from immutable bytes; concurrent readers treat a pointer deleted during open as unpublished, and writer-lock acquisition is bounded with a configurable timeout.",
+      "classification": "verified",
+      "source": "docs/LOCAL_EXPERIENCE_PROVIDERS.md",
+      "evidence": {
+        "tests": "tests/Local/TheSingularityWorkshop.MicroBundleRepository.Local.Tests/FileSystemExperienceProviderTests.cs",
+        "validation": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/48469187041"
+      }
+    },
+    {
+      "claim": "Local catalog updates are serialized last-writer-wins. The current IExperienceCatalog contract has no compare-and-swap parameter, so cross-process transactional conflict resolution is not claimed.",
+      "classification": "implemented",
+      "source": "docs/LOCAL_EXPERIENCE_PROVIDERS.md"
     }
   ],
   "interactionMode": "domain-specific-instrument",
