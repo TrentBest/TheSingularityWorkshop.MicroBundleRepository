@@ -247,6 +247,24 @@ public sealed class FileSystemExperienceProviderTests
     }
 
     [Fact]
+    public async Task Catalog_lock_wait_fails_after_configured_timeout()
+    {
+        using var directory = new TemporaryDirectory();
+        var lockPath = Path.Combine(directory.Path, "experience-publications.lock");
+        await using var heldLock = new FileStream(
+            lockPath, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+
+        var catalog = new FileSystemExperienceCatalog(directory.Path, TimeSpan.FromMilliseconds(75));
+        var publication = new ExperiencePublication(CreateArtifact(3010, "1.0.0", "payload"u8.ToArray()).Address);
+        var started = System.Diagnostics.Stopwatch.StartNew();
+
+        var exception = await Assert.ThrowsAsync<IOException>(() => catalog.PublishAsync(publication).AsTask());
+
+        Assert.Contains("Timed out", exception.Message, StringComparison.Ordinal);
+        Assert.True(started.Elapsed < TimeSpan.FromSeconds(2));
+    }
+
+    [Fact]
     public async Task Catalog_rejects_malformed_publication_json()
     {
         using var directory = new TemporaryDirectory();
