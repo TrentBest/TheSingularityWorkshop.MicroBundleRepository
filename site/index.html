@@ -75,7 +75,7 @@ h1{font-size:clamp(2.6rem,6.2vw,6.2rem);line-height:.91;letter-spacing:-.065em;m
 <p class="disclaimer">Cache recovery replaces only a corrupt local cache copy after the origin bytes validate against the same immutable address. It does not rewrite the source artifact.</p>
 <div class="identity"><span>Local Experience bytes</span><strong>SHA-256 addressed · create-only · conflict checked</strong><span>Publication pointer</span><strong>Separate mutable record · exclusive writer lock</strong><span>Concurrent read</span><strong>Pointer removed during open → unpublished</strong><span>Writer contention</span><strong>10-second default bound · configurable</strong></div>
 <p class="disclaimer">The Local catalog serializes writers with last-writer-wins semantics. The current IExperienceCatalog contract has no compare-and-swap parameter, so this is not cross-process transactional conflict resolution. The local provider's filesystem and root-trust assumptions are documented in the technical dossier.</p>
-<div class="actions"><button class="btn primary next">Take the handoff →</button></div>
+<div class="actions"><a class="btn" href="https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/blob/development/docs/LOCAL_EXPERIENCE_PROVIDERS.md">Inspect Local provider contract ↗</a><button class="btn primary next">Take the handoff →</button></div>
 </section>
 <section class="scene" data-title="Handoff">
 <div class="eyebrow">05 / Handoff</div><h2>The instrument is yours.</h2>
