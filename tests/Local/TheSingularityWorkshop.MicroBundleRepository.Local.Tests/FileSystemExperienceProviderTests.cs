@@ -66,6 +66,17 @@ public sealed class FileSystemExperienceProviderTests
     [InlineData("nested/version")]
     [InlineData("..\\escape")]
     [InlineData("..")]
+    [InlineData("has space")]
+    [InlineData(" 1.0.0")]
+    [InlineData("1#fragment")]
+    [InlineData("1?query")]
+    [InlineData("1<0")]
+    [InlineData("1>0")]
+    [InlineData("1:0")]
+    [InlineData("1\"0")]
+    [InlineData("1|0")]
+    [InlineData("1*0")]
+    [InlineData("1%2F0")]
     public async Task Artifact_repository_rejects_unsafe_version_path_segments(string version)
     {
         using var directory = new TemporaryDirectory();
