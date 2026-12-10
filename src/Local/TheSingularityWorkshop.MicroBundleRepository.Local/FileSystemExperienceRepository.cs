@@ -127,16 +127,18 @@ public sealed class FileSystemExperienceRepository : IExperienceRepository
         if (address.ExperienceId == 0)
             throw new ArgumentOutOfRangeException(nameof(address), "Experience ID must be nonzero.");
 
-        if (string.IsNullOrWhiteSpace(address.Version) ||
-            address.Version is "." or ".." ||
-            address.Version.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-            address.Version.Any(char.IsControl) ||
-            address.Version.Contains('/') ||
-            address.Version.Contains('\\') ||
-            address.Version.Contains(':') ||
-            !string.Equals(Path.GetFileName(address.Version), address.Version, StringComparison.Ordinal))
+        var version = address.Version;
+        if (string.IsNullOrWhiteSpace(version) ||
+            version is "." or ".." ||
+            !string.Equals(version, version.Trim(), StringComparison.Ordinal) ||
+            version.Any(character =>
+                char.IsWhiteSpace(character) ||
+                char.IsControl(character) ||
+                character is '<' or '>' or ':' or '"' or '/' or '\\' or '|' or '?' or '#' or '*' or '%'))
         {
-            throw new ArgumentException("Experience version must be a single safe path segment.", nameof(address));
+            throw new ArgumentException(
+                "Experience version must be a canonical, single portable storage-safe segment.",
+                nameof(address));
         }
 
         if (address.ContentHash is null ||
