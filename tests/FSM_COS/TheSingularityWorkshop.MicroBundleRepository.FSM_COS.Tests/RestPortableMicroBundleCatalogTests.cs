@@ -20,10 +20,11 @@ public sealed class RestPortableMicroBundleCatalogTests
         var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
         var transport = new ArtifactTransport(bytes, hash);
         var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var slotStore = new InMemorySlotStore();
         var catalog = new RestPortableMicroBundleCatalog(
             repository,
             new FixedPortableMaterializer(hash),
-            new PlatformMicroBundleSlotIndex(new InMemorySlotStore()));
+            new PlatformMicroBundleSlotIndex(slotStore));
 
         var root = new PortableMicroBundleReference(
             "workshop:portable/materializer-fixture",
@@ -33,6 +34,8 @@ public sealed class RestPortableMicroBundleCatalogTests
         var bindings = await catalog.PreloadClosureAsync([root]);
 
         Assert.Equal(2, bindings.Bindings.Count);
+        Assert.Equal(1, slotStore.Read().Revision);
+        Assert.Equal(2, slotStore.Read().Assignments.Count);
         Assert.True(catalog.TryResolveDomainId(root.Ontology, out var rootDomainId));
         Assert.Equal(987655UL, rootDomainId);
         Assert.True(catalog.TryResolveDomainId("workshop:portable/dependency-fixture", out var dependencyDomainId));
@@ -95,6 +98,36 @@ public sealed class RestPortableMicroBundleCatalogTests
         Assert.Null(catalog.Bindings);
         Assert.False(catalog.TryResolveDomainId(root.Ontology, out _));
         Assert.False(catalog.TryResolve(987655UL, out _));
+    }
+
+    [Fact]
+    public async Task PreloadClosureAsync_cancellation_after_slot_reservation_leaves_only_the_complete_batch()
+    {
+        var bytes = new byte[] { 1, 2, 3, 4 };
+        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        using var cancellation = new CancellationTokenSource();
+        var transport = new ArtifactTransport(bytes, hash);
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var slotStore = new InMemorySlotStore(() => cancellation.Cancel());
+        var catalog = new RestPortableMicroBundleCatalog(
+            repository,
+            new FixedPortableMaterializer(hash),
+            new PlatformMicroBundleSlotIndex(slotStore));
+        var root = new PortableMicroBundleReference(
+            "workshop:portable/materializer-fixture",
+            "2.1.0",
+            hash);
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => catalog.PreloadClosureAsync([root], cancellation.Token));
+
+        var snapshot = slotStore.Read();
+        Assert.Equal(1, snapshot.Revision);
+        Assert.Equal(2, snapshot.Assignments.Count);
+        Assert.Contains("workshop:portable/materializer-fixture", snapshot.Assignments.Keys);
+        Assert.Contains("workshop:portable/dependency-fixture", snapshot.Assignments.Keys);
+        Assert.Null(catalog.Bindings);
+        Assert.False(catalog.TryResolveDomainId(root.Ontology, out _));
     }
 
     [Fact]
@@ -364,7 +397,7 @@ public sealed class RestPortableMicroBundleCatalogTests
             new(200, "OK", new Dictionary<string, string>(), body);
     }
 
-    private sealed class InMemorySlotStore : IPlatformMicroBundleSlotStore
+    private sealed class InMemorySlotStore(Action? afterWrite = null) : IPlatformMicroBundleSlotStore
     {
         private PlatformMicroBundleSlotSnapshot _snapshot =
             new(0, new Dictionary<string, PlatformMicroBundleSlot>(StringComparer.Ordinal));
@@ -384,6 +417,7 @@ public sealed class RestPortableMicroBundleCatalogTests
 
             _snapshot = replacement;
             current = _snapshot;
+            afterWrite?.Invoke();
             return true;
         }
     }
