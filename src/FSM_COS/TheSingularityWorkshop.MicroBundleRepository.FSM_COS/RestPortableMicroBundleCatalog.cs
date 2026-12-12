@@ -165,15 +165,17 @@ public sealed class RestPortableMicroBundleCatalog : IMicroBundleCatalog
         provisionalBindingSet.ValidatePortableDependencyProjection(
             staged.Values.Select(entry => entry.Bundle));
 
-        // Only a fully validated closure may allocate persistent platform-local slots.
+        // Reserve the complete validated closure in one durable snapshot write. A
+        // cancellation or persistence failure must not leave only a prefix of the
+        // candidate's new ontology-to-slot assignments behind.
+        cancellationToken.ThrowIfCancellationRequested();
+        var slots = _slotIndex.ResolveOrAssignMany(staged.Keys);
         var bindings = new List<PlatformMicroBundleDomainBinding>(staged.Count);
         foreach (var entry in staged.Values)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            var slot = _slotIndex.ResolveOrAssign(entry.Reference.Ontology);
             bindings.Add(new PlatformMicroBundleDomainBinding(
                 entry.Reference.Ontology,
-                slot,
+                slots[entry.Reference.Ontology],
                 entry.Bundle.Id,
                 entry.Bundle,
                 entry.Reference.Version,
