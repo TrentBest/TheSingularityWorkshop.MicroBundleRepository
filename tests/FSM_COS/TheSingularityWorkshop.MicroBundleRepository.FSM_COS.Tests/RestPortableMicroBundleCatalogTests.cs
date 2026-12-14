@@ -33,6 +33,13 @@ public sealed class RestPortableMicroBundleCatalogTests
 
         var bindings = await catalog.PreloadClosureAsync([root]);
 
+        // The portable manifest reaches FSM_COS without the caller translating ontology
+        // roots into Domain numeric IDs or constructing the legacy RuntimeManifest.
+        var assembly = new FsmCos(catalog).ExecutePortable(
+            new PortableRuntimeManifest(42, [root]),
+            bindings);
+
+        Assert.Equal(new ulong[] { 987656, 987655 }, assembly.Bundles.Select(bundle => bundle.Id));
         Assert.Equal(2, bindings.Bindings.Count);
         Assert.Equal(1, slotStore.Read().Revision);
         Assert.Equal(2, slotStore.Read().Assignments.Count);
