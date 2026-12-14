@@ -35,7 +35,8 @@ public sealed class RestPortableMicroBundleCatalogTests
 
         // The portable manifest reaches FSM_COS without the caller translating ontology
         // roots into Domain numeric IDs or constructing the legacy RuntimeManifest.
-        var assembly = new FsmCos(catalog).ExecutePortable(
+        IPortableFsmCos cos = new FsmCos(catalog);
+        var assembly = cos.ExecutePortable(
             new PortableRuntimeManifest(42, [root]),
             bindings);
 
