@@ -32,7 +32,7 @@ When the ecosystem is built with `WorkshopUseRepositorySources=true`, the additi
 5. The catalog validates the complete portable dependency projection against provisional, non-persistent slot values, including both Domain numeric dependency projections, exact versions, and configuration bytes.
 6. Only after that validation passes does FSM_COS independently allocate stable platform-local ontology slots, record the explicit slot ↔ Domain ID bindings, and publish the staged catalog generation.
 
-The portable catalog exposes `TryResolveDomainId(ontology, out domainId)` so a host can build the current numeric `RuntimeManifest` without putting platform slots or Repository handles into that manifest. It implements the existing `IMicroBundleCatalog` after preload, preserving the current FSM_COS composition API.
+The portable catalog exposes `TryResolveDomainId(ontology, out domainId)` for hosts that still need to construct the numeric compatibility `RuntimeManifest`. For the direct repository-source path, pass the portable roots and returned `Bindings` to FSM_COS as a `PortableRuntimeManifest` through `FsmCos.ExecutePortable`; the caller no longer performs the ontology-to-Domain-ID translation. The catalog implements the existing `IMicroBundleCatalog` after preload, preserving the current composition kernel.
 
 **Fail-closed boundary:** this first slice requires SHA-256 on every root and transitive dependency. Digestless resolution is intentionally rejected; there is no inventory-order fallback. Conflicting revisions for one ontology, missing artifacts, identity/version/hash mismatches, duplicate Domain IDs, unbound dependencies, and dependency-projection mismatches abort before the staged catalog is published.
 
