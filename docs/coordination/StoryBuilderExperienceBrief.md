@@ -87,3 +87,20 @@ No deployment has occurred and no public route is claimed. Ordinary pushes and p
 ## Portable slot reservation follow-up — 2026-12-12
 
 The REST portable catalog now calls FSM_COS `PlatformMicroBundleSlotIndex.ResolveOrAssignMany` once, after the complete closure has been retrieved, materialized, digest-verified, and checked for portable/Domain dependency projection parity. The durable slot snapshot therefore advances once for a new multi-bundle closure rather than persisting a prefix one ontology at a time. Exact-head tests assert a two-node closure advances one revision and that cancellation after the atomic reservation but before catalog publication leaves the complete stable slot set reserved while the catalog remains unpublished. A complete unused slot batch may remain after late cancellation; no partial catalog generation becomes visible. This does not implement an atomic preload-plus-host-activation transaction or the direct portable Experience-manifest entry point.
+
+## Repository preload staging update — 2026-12-15 UTC
+
+The portable REST catalog now rejects concurrent or repeated preload attempts before repository I/O or durable slot allocation. The guard is claimed under the catalog gate, released in `finally`, and failed staging can therefore be retried with an isolated fresh attempt. The exact implementation is [RestPortableMicroBundleCatalog.cs](../../src/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS/RestPortableMicroBundleCatalog.cs).
+
+The validated closure is projected and checked before the slot index is touched. Slot assignment then uses one complete-batch durable snapshot compare-and-swap operation. Cancellation semantics are intentionally precise:
+
+- Cancellation before the batch write leaves the slot snapshot unchanged.
+- Cancellation immediately after the batch write can leave the complete batch of ontology-to-slot reservations durable.
+- In that latter case, the catalog publishes no binding set and exposes no loaded bundles. A later isolated attempt can reuse the stable reservations.
+- No prefix of the candidate closure is durably assigned, and no partial catalog generation is published.
+
+Regression coverage in [RestPortableMicroBundleCatalogTests.cs](../../tests/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS.Tests/RestPortableMicroBundleCatalogTests.cs) verifies pre-I/O reuse rejection, pre-reservation cancellation with no published bindings, and post-reservation cancellation with a complete two-entry slot snapshot but no published catalog bindings. The earlier exact-head Build/Test run [#49432017439](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49432017439) passed standard tests and source integration for the two implementation commits [e743498](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/e74349894b46228d5dedbc535e466ce5ede3f33e) and [e5fa002](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/e5fa0022b490d92ebe630d88849abae680ada40a).
+
+The Pages proof station previously described slot allocation as individual writes. That statement was stale. Site commit [d81d5e2](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/d81d5e24224081ddd9a069968e162adc0c1d590e) now describes the single complete-batch write and the post-write cancellation reservation semantics. This is a source/documentation correction only; it does not itself rebuild or deploy Pages.
+
+StoryBuilder should preserve the Repository's role as artifact delivery and integrity authority, while FSM_COS owns the platform-local slot projection and composition. The browser instrument remains an evidence-led teaching experience, not a live repository console or runtime activation surface.
