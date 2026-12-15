@@ -146,3 +146,16 @@ For the visitor narrative:
 - No live multi-repository federation, publisher attestation, credential exchange, or end-to-end Experience activation is proven by the static Pages experience.
 
 This clarification is documentation-only. It does not add federation code, credentials, provider configuration, deployment, or package publication.
+
+
+## Exact-head evidence handoff — 2026-12-15 UTC
+
+The repository's current development candidate is [`70fda3a3e6aa7a3cf7476faa38901e59493a248f`](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/70fda3a3e6aa7a3cf7476faa38901e59493a248f). Its exact-head evidence is now complete:
+
+- [Build and Test #49458248807](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49458248807): standard and source-integrated build/test jobs passed.
+- [Package verification #49458248887](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49458248887): Core, Azure, REST, FSM_COS integration packages and clean-consumer validation passed; publication skipped.
+- [CiAi observation #49458248760](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49458248760): passed.
+- [Pages artifact and CiAi contract validation #49458249130](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49458249130): static experience artifact, repository manifest, weighted progress, and exact-commit AgentOnboarding admission validation passed; deployment skipped.
+- [Sith Policy #49458248776](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49458248776): still fails closed because eight branches remain instead of the canonical `development` + `master` pair.
+
+StoryBuilder may treat this as a validated source/artifact candidate, not a public deployment. The Repository's current experience is a guided static artifact dossier—not a live repository/Azure console, global federation service, playable runtime, or activated Experience. Keep the federation scope guard in [FEDERATION_STATUS.md](../FEDERATION_STATUS.md) authoritative. No Pages deployment, package publication, merge, or branch cleanup was performed.
