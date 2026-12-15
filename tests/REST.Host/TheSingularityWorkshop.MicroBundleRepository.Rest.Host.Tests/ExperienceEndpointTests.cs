@@ -117,6 +117,22 @@ public sealed class ExperienceEndpointTests
     }
 
     [Fact]
+    public async Task Artifact_ReturnsServiceUnavailableForAzureStorageFailuresWithoutLeakingProviderDetails()
+    {
+        using var factory = new RestHostFactory(
+            new FakeCatalog(null),
+            new FakeExperienceRepository(new Azure.RequestFailedException(503, "private storage endpoint detail")));
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync($"/api/experiences/42/{Address.Version}/{Hash}");
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.DoesNotContain("private storage endpoint detail", body, StringComparison.Ordinal);
+        Assert.Contains("temporarily unavailable", body, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Artifact_WriteReturnsServiceUnavailableWhenStorageWriteFails()
     {
         using var factory = new RestHostFactory(
