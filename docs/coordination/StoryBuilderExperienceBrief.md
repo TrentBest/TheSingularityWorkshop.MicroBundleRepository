@@ -104,3 +104,17 @@ Regression coverage in [RestPortableMicroBundleCatalogTests.cs](../../tests/FSM_
 The Pages proof station previously described slot allocation as individual writes. That statement was stale. Site commit [d81d5e2](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/d81d5e24224081ddd9a069968e162adc0c1d590e) now describes the single complete-batch write and the post-write cancellation reservation semantics. This is a source/documentation correction only; it does not itself rebuild or deploy Pages.
 
 StoryBuilder should preserve the Repository's role as artifact delivery and integrity authority, while FSM_COS owns the platform-local slot projection and composition. The browser instrument remains an evidence-led teaching experience, not a live repository console or runtime activation surface.
+
+
+## Concurrent preload and retry regression update — 2026-12-15 UTC
+
+The portable catalog now has exact-head regression coverage for two additional staging guarantees:
+
+- A second caller arriving while a preload is blocked inside repository I/O is rejected before it can issue another repository request, reserve slots, or publish bindings.
+- A materializer failure releases the staging guard. The same catalog can be retried; the failed attempt leaves the slot index and published bindings unchanged, and the successful retry publishes the complete closure.
+
+The tests are in [RestPortableMicroBundleCatalogTests.cs](../../tests/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS.Tests/RestPortableMicroBundleCatalogTests.cs). Exact-head Build and Test [#49441981392](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49441981392) passed both the standard test job and the source-integrated build/test job at [036e1b6](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/036e1b6a78b9776b25328a1bc9ec1a87415667bf). The Sith Policy check remains non-compliant because the repository has six noncanonical branches in addition to `development` and `master`; those branches remain untouched pending owner review. This source/test update did not run a Pages deployment or package publication.
+
+The architecture guide was also corrected at [afbfaf9](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/afbfaf9d84626ce96bb4b100480d7d3c584befe9): Azure does not simply map a portable identity directly to an artifact path. The adapter persists a purpose-built identity-binding index and reservation blobs, commits immutable artifact bytes before the ETag-conditional binding update, and may leave an unreferenced artifact if the index commit fails. The index is not a general-purpose database or dependency catalog. The filesystem adapter uses its own durable index and lock-file coordination.
+
+For the visitor experience, keep this as a source-backed explanation of repository integrity and staging guarantees. Do not present it as live repository inventory, live Azure status, an activated Experience, or a playable runtime. The latest Pages artifact validation remains the prior validated source revision; a fresh Pages build is still required after the current documentation commits, and deployment remains separately gated.
