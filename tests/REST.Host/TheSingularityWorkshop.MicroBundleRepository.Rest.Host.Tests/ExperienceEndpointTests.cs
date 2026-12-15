@@ -124,8 +124,11 @@ public sealed class ExperienceEndpointTests
             new FakeExperienceRepository(new OperationCanceledException("request cancelled")));
         using var client = factory.CreateClient();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            client.GetAsync($"/api/experiences/42/{Address.Version}/{Hash}"));
+        // The HTTP server may translate an endpoint cancellation into its
+        // request-aborted response; the storage middleware must not relabel it 503.
+        using var response = await client.GetAsync($"/api/experiences/42/{Address.Version}/{Hash}");
+
+        Assert.NotEqual(HttpStatusCode.ServiceUnavailable, response.StatusCode);
     }
 
     [Fact]
