@@ -78,6 +78,38 @@ else
 builder.Services.AddCors();
 
 var app = builder.Build();
+
+// Storage adapters expose provider failures as IOException (filesystem) or
+// Azure.RequestFailedException (Azure). Keep those failures distinct from
+// missing artifacts and malformed caller input: callers must be able to retry
+// an unavailable repository without mistaking it for an unpublished Experience.
+app.Use(async (context, next) =>
+{
+    try
+    {
+        await next();
+    }
+    catch (Exception exception) when (
+        exception is IOException or Azure.RequestFailedException)
+    {
+        var logger = context.RequestServices
+            .GetRequiredService<ILoggerFactory>()
+            .CreateLogger("MicroBundleRepository.Storage");
+        logger.LogError(exception,
+            "Repository storage operation failed for {RequestPath}.",
+            context.Request.Path);
+
+        if (context.Response.HasStarted)
+            throw;
+
+        context.Response.Clear();
+        context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+        await context.Response.WriteAsJsonAsync(new
+        {
+            error = "Repository storage is temporarily unavailable."
+        });
+    }
+});
 var allowedCorsOrigins = app.Configuration
     .GetSection("Repository:AllowedCorsOrigins")
     .Get<string[]>()?
