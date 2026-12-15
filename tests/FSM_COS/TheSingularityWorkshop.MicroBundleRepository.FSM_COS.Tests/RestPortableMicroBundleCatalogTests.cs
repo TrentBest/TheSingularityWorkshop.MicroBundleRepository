@@ -55,6 +55,36 @@ public sealed class RestPortableMicroBundleCatalogTests
     }
 
     [Fact]
+    public async Task PreloadClosureAsync_rejects_reuse_before_repository_or_slot_index_side_effects()
+    {
+        var bytes = new byte[] { 1, 2, 3, 4 };
+        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var transport = new ArtifactTransport(bytes, hash);
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var slotStore = new InMemorySlotStore();
+        var catalog = new RestPortableMicroBundleCatalog(
+            repository,
+            new FixedPortableMaterializer(hash),
+            new PlatformMicroBundleSlotIndex(slotStore));
+        var root = new PortableMicroBundleReference(
+            "workshop:portable/materializer-fixture",
+            "2.1.0",
+            hash);
+
+        await catalog.PreloadClosureAsync([root]);
+        var requestCountAfterFirstPreload = transport.RequestCount;
+        var slotSnapshotAfterFirstPreload = slotStore.Read();
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => catalog.PreloadClosureAsync([root]));
+
+        Assert.Contains("already staging or contains a published closure", error.Message);
+        Assert.Equal(requestCountAfterFirstPreload, transport.RequestCount);
+        Assert.Same(slotSnapshotAfterFirstPreload, slotStore.Read());
+        Assert.NotNull(catalog.Bindings);
+    }
+
+    [Fact]
     public async Task PreloadClosureAsync_rejects_materializer_returning_a_different_portable_identity()
     {
         var bytes = new byte[] { 1, 2, 3, 4 };
