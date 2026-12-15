@@ -60,7 +60,7 @@ The repository maps that identity to its existing repository-local address:
 MicroBundleArtifactAddress(localBundleId, version, contentHash)
 ```
 
-The local numeric ID is allocated by one repository. It is a storage locator, not a globally portable MicroBundle identity, and must not be authored into an Experience manifest. A Repository A handle is not meaningful in Repository B unless that repository independently allocates its own private binding.
+The local numeric ID is allocated by one repository. It is a storage locator, not a globally portable MicroBundle identity, and must not be authored into an Experience manifest. A Repository A handle is not meaningful in Repository B unless that repository independently allocates its own binding. The current REST identity-binding DTO returns this repository-scoped `BundleId` alongside ontology, version, and digest so callers can use the repository's numeric compatibility routes; it is an opaque local locator, not a secret and not a portable identifier. Consumers must retain the portable tuple as the cross-repository reference.
 
 Do not silently substitute this repository-local address for the existing domain/runtime identity in `MicroBundleDescriptor.Id` or `MicroBundleDependencyRequest.BundleId`. These are three distinct namespaces:
 
