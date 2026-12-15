@@ -85,6 +85,85 @@ public sealed class RestPortableMicroBundleCatalogTests
     }
 
     [Fact]
+    public async Task PreloadClosureAsync_rejects_concurrent_preload_before_second_repository_request()
+    {
+        var bytes = new byte[] { 1, 2, 3, 4 };
+        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var enteredFirstRequest = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var releaseFirstRequest = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var transport = new ArtifactTransport(bytes, hash, afterRequestAsync: async requestCount =>
+        {
+            if (requestCount == 1)
+            {
+                enteredFirstRequest.TrySetResult(true);
+                await releaseFirstRequest.Task;
+            }
+        });
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var slotStore = new InMemorySlotStore();
+        var catalog = new RestPortableMicroBundleCatalog(
+            repository,
+            new FixedPortableMaterializer(hash),
+            new PlatformMicroBundleSlotIndex(slotStore));
+        var root = new PortableMicroBundleReference(
+            "workshop:portable/materializer-fixture",
+            "2.1.0",
+            hash);
+
+        var firstPreload = catalog.PreloadClosureAsync([root]);
+        await enteredFirstRequest.Task;
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => catalog.PreloadClosureAsync([root]));
+
+        Assert.Contains("already staging or contains a published closure", error.Message);
+        Assert.Equal(1, transport.RequestCount);
+        Assert.Empty(slotStore.Read().Assignments);
+        Assert.Null(catalog.Bindings);
+
+        releaseFirstRequest.TrySetResult(true);
+        var bindings = await firstPreload;
+
+        Assert.Equal(2, bindings.Bindings.Count);
+        Assert.Equal(4, transport.RequestCount);
+        Assert.Equal(2, slotStore.Read().Assignments.Count);
+    }
+
+    [Fact]
+    public async Task PreloadClosureAsync_failed_staging_can_be_retried_without_reserving_slots()
+    {
+        var bytes = new byte[] { 1, 2, 3, 4 };
+        var hash = Convert.ToHexString(SHA256.HashData(bytes)).ToLowerInvariant();
+        var transport = new ArtifactTransport(bytes, hash);
+        var repository = new RestMicroBundleRepository(new Uri("https://repository.example/"), transport);
+        var slotStore = new InMemorySlotStore();
+        var materializer = new ThrowOnceMaterializer(hash);
+        var catalog = new RestPortableMicroBundleCatalog(
+            repository,
+            materializer,
+            new PlatformMicroBundleSlotIndex(slotStore));
+        var root = new PortableMicroBundleReference(
+            "workshop:portable/materializer-fixture",
+            "2.1.0",
+            hash);
+
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(
+            () => catalog.PreloadClosureAsync([root]));
+
+        Assert.Contains("transient materializer fixture failure", error.Message);
+        Assert.Null(catalog.Bindings);
+        Assert.Empty(slotStore.Read().Assignments);
+        Assert.False(catalog.TryResolveDomainId(root.Ontology, out _));
+
+        var bindings = await catalog.PreloadClosureAsync([root]);
+
+        Assert.Equal(2, bindings.Bindings.Count);
+        Assert.NotNull(catalog.Bindings);
+        Assert.Equal(2, slotStore.Read().Assignments.Count);
+        Assert.True(catalog.TryResolveDomainId(root.Ontology, out _));
+    }
+
+    [Fact]
     public async Task PreloadClosureAsync_rejects_materializer_returning_a_different_portable_identity()
     {
         var bytes = new byte[] { 1, 2, 3, 4 };
@@ -290,6 +369,22 @@ public sealed class RestPortableMicroBundleCatalogTests
         }
     }
 
+    private sealed class ThrowOnceMaterializer(string hash) : IPortableMicroBundleArtifactMaterializer
+    {
+        private readonly FixedPortableMaterializer _inner = new(hash);
+        private int _attempts;
+
+        public IPortableMicroBundle Materialize(
+            MicroBundleArtifact artifact,
+            PortableMicroBundleReference expectedIdentity)
+        {
+            if (Interlocked.Increment(ref _attempts) == 1)
+                throw new InvalidOperationException("transient materializer fixture failure");
+
+            return _inner.Materialize(artifact, expectedIdentity);
+        }
+    }
+
     private sealed class CatalogRootBundle(
         string hash,
         bool returnMismatchedIdentity = false,
@@ -368,15 +463,18 @@ public sealed class RestPortableMicroBundleCatalogTests
         byte[] bytes,
         string hash,
         Action<int>? afterRequest = null,
-        ulong? missingArtifactStorageId = null) : IRestTransport
+        ulong? missingArtifactStorageId = null,
+        Func<int, Task>? afterRequestAsync = null) : IRestTransport
     {
         public int RequestCount { get; private set; }
 
-        public Task<RestResponse> SendAsync(RestRequest request, CancellationToken cancellationToken = default)
+        public async Task<RestResponse> SendAsync(RestRequest request, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             RequestCount++;
             afterRequest?.Invoke(RequestCount);
+            if (afterRequestAsync is not null)
+                await afterRequestAsync(RequestCount).ConfigureAwait(false);
             cancellationToken.ThrowIfCancellationRequested();
 
             if (request.Uri.AbsolutePath.EndsWith("/api/microbundles/identity", StringComparison.Ordinal))
@@ -385,13 +483,13 @@ public sealed class RestPortableMicroBundleCatalogTests
                 var ontology = query["ontology"];
                 var version = query["version"];
                 var storageId = ontology == "workshop:portable/materializer-fixture" ? 700UL : 701UL;
-                return Task.FromResult(Ok(JsonSerializer.Serialize(new
+                return Ok(JsonSerializer.Serialize(new
                 {
                     ontology,
                     version,
                     contentHash = hash,
                     bundleId = storageId
-                })));
+                }));
             }
 
             if (request.Uri.AbsolutePath.Contains("/api/microbundles/", StringComparison.Ordinal))
@@ -400,26 +498,26 @@ public sealed class RestPortableMicroBundleCatalogTests
                 var storageId = ulong.Parse(segments[^3], System.Globalization.CultureInfo.InvariantCulture);
                 var version = Uri.UnescapeDataString(segments[^2]);
                 if (missingArtifactStorageId == storageId)
-                    return Task.FromResult(new RestResponse(
+                    return new RestResponse(
                         404,
                         "Not Found",
                         new Dictionary<string, string>(),
-                        string.Empty));
+                        string.Empty);
 
-                return Task.FromResult(Ok(JsonSerializer.Serialize(new
+                return Ok(JsonSerializer.Serialize(new
                 {
                     bundleId = storageId,
                     version,
                     contentHash = hash,
                     contentBase64 = Convert.ToBase64String(bytes)
-                })));
+                }));
             }
 
-            return Task.FromResult(new RestResponse(
+            return new RestResponse(
                 404,
                 "Not Found",
                 new Dictionary<string, string>(),
-                string.Empty));
+                string.Empty);
         }
 
         private static Dictionary<string, string> ParseQuery(string query) =>
