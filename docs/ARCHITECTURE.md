@@ -74,19 +74,27 @@ The adapter currently rejects digestless roots and dependencies. A trusted resol
 
 The SHA-256 is not merely metadata. The repository computes it from supplied bytes and verifies the immutable artifact before exposing a binding. It proves byte identity, not publisher authenticity or execution safety.
 
-## Azure layout
+## Azure layout and durable identity index
 
-The first storage implementation uses one private container:
+The Azure adapter uses a private Blob container for immutable artifact bytes and a separate durable identity index. The portable identity is not encoded as a globally meaningful numeric ID in the blob path.
 
 ```text
 microbundles/
+├── identity/
+│   ├── identity-bindings.json
+│   └── reservations/
+│       └── {repositoryLocalId}
 └── artifacts/
-    └── {bundleId}/
+    └── {repositoryLocalId}/
         └── {version}/
             └── {sha256}.bundle
 ```
 
-This is intentionally boring. A complete address maps directly to one blob. No database lookup is required.
+For an ontology-addressed write, the adapter computes SHA-256 from the supplied bytes, allocates a repository-local numeric ID, writes the immutable artifact first, and then conditionally commits the `(ontology, exact version, SHA-256) -> local ID` binding using Azure ETag conditions. Competing writers re-read and retry against the latest index snapshot. ID reservation blobs prevent a numeric write and a portable-identity allocation from claiming the same local ID.
+
+If the index commit fails after the immutable artifact write, an unreferenced artifact blob may remain; no portable binding is exposed until the artifact exists and the conditional index update succeeds. The index is a purpose-built identity-binding record, not a general-purpose query database or dependency catalog.
+
+The filesystem adapter provides the corresponding durable identity-binding file and exclusive lock-file coordination. Both adapters keep repository-local IDs private to that repository. The artifact path remains deterministic once a local address is resolved.
 
 ## What Azure does not do
 
