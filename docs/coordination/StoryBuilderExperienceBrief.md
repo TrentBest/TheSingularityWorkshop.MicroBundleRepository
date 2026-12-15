@@ -132,3 +132,17 @@ The visitor-facing Purpose/Proof scenes and destination declaration were refresh
 The source-facing copy now says creators must not confuse repository-scoped handles with portable identity; it no longer implies the local handle is never visible in a REST response. The source/test evidence for concurrent preload rejection and failed-staging retry remains [Build/Test #49441981392](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49441981392). The refreshed static Pages artifact now needs its own exact-head validation; no deployment is claimed.
 
 Branch reconciliation was refreshed at [870f4d4](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/870f4d4155204e850e0a25323a95c4d2b4fd95e8): six noncanonical branches remain divergent, none is approved for deletion in this audit, and the two open drafts #21/#31 have current selective-reconciliation comments. Keep the shared narrative clear that Repository is the “where” boundary; FSM_COS owns “how” composition; StoryBuilder owns visitor narrative and continuity.
+
+
+## Federation scope guard — 2026-12-15 UTC
+
+The repository contract is portable, but this repository does not currently implement a federation plane. The new [Federation status boundary](../FEDERATION_STATUS.md) explicitly distinguishes the implemented foundation (portable exact revision identity, repository-local binding, immutable byte delivery, SHA-256 verification, filesystem/Azure providers, REST transport) from future federation services (directory, admission, trust/licensing, cross-repository routing, failover, attestations).
+
+For the visitor narrative:
+- It is accurate to say that the Core contract can be implemented by independently operated repositories.
+- It is not accurate to imply that this repository currently discovers, admits, authenticates, routes to, or fails over across arbitrary remote repositories.
+- Keep external hosting as an architectural interoperability possibility, not a live federation feature.
+- Keep the boundary intact: Repository delivers exact verified bytes; a future federation/governance layer selects admitted sources; FSM_COS resolves closure and composes; FSM_Execution executes.
+- No live multi-repository federation, publisher attestation, credential exchange, or end-to-end Experience activation is proven by the static Pages experience.
+
+This clarification is documentation-only. It does not add federation code, credentials, provider configuration, deployment, or package publication.
