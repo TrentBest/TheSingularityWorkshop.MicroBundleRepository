@@ -182,7 +182,9 @@ public sealed class MicroBundleWriteSecurityTests
             $"/api/microbundles/identity?ontology=workshop%2Fexample&version=1.0.0&contentHash={hash}");
 
         Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
-        Assert.Contains("temporarily unavailable", await response.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+        var body = await response.Content.ReadAsStringAsync();
+        Assert.Contains("temporarily unavailable", body, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("private identity storage detail", body, StringComparison.Ordinal);
     }
 
     [Fact]
