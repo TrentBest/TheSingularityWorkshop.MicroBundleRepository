@@ -118,3 +118,17 @@ The tests are in [RestPortableMicroBundleCatalogTests.cs](../../tests/FSM_COS/Th
 The architecture guide was also corrected at [afbfaf9](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/afbfaf9d84626ce96bb4b100480d7d3c584befe9): Azure does not simply map a portable identity directly to an artifact path. The adapter persists a purpose-built identity-binding index and reservation blobs, commits immutable artifact bytes before the ETag-conditional binding update, and may leave an unreferenced artifact if the index commit fails. The index is not a general-purpose database or dependency catalog. The filesystem adapter uses its own durable index and lock-file coordination.
 
 For the visitor experience, keep this as a source-backed explanation of repository integrity and staging guarantees. Do not present it as live repository inventory, live Azure status, an activated Experience, or a playable runtime. The latest Pages artifact validation remains the prior validated source revision; a fresh Pages build is still required after the current documentation commits, and deployment remains separately gated.
+
+
+## Identity-boundary and visitor-proof refresh — 2026-12-15 UTC
+
+The visitor-facing Purpose/Proof scenes and destination declaration were refreshed to explain the actual portable identity boundary:
+
+- Portable revision identity is `(canonical ontology, exact version, SHA-256)`.
+- The repository persists a repository-scoped numeric storage address. Its REST identity-binding DTO may return that local `BundleId` for repository-scoped compatibility routes; it is not a secret, a portable identity, a Domain runtime ID, or an FSM_COS platform slot.
+- Azure writes immutable artifact bytes before its ETag-conditional identity-index commit. A failed index commit may leave an unreferenced artifact blob, but must not publish a false identity binding. The index is a purpose-built binding record, not a general-purpose database or dependency catalog.
+- Filesystem mode uses a durable binding file and exclusive lock-file coordination; sudden-power-loss directory metadata durability remains explicitly bounded in the documentation.
+
+The source-facing copy now says creators must not confuse repository-scoped handles with portable identity; it no longer implies the local handle is never visible in a REST response. The source/test evidence for concurrent preload rejection and failed-staging retry remains [Build/Test #49441981392](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49441981392). The refreshed static Pages artifact now needs its own exact-head validation; no deployment is claimed.
+
+Branch reconciliation was refreshed at [870f4d4](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/870f4d4155204e850e0a25323a95c4d2b4fd95e8): six noncanonical branches remain divergent, none is approved for deletion in this audit, and the two open drafts #21/#31 have current selective-reconciliation comments. Keep the shared narrative clear that Repository is the “where” boundary; FSM_COS owns “how” composition; StoryBuilder owns visitor narrative and continuity.
