@@ -117,6 +117,18 @@ public sealed class ExperienceEndpointTests
     }
 
     [Fact]
+    public async Task Artifact_DoesNotTranslateCancellationIntoStorageUnavailable()
+    {
+        using var factory = new RestHostFactory(
+            new FakeCatalog(null),
+            new FakeExperienceRepository(new OperationCanceledException("request cancelled")));
+        using var client = factory.CreateClient();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            client.GetAsync($"/api/experiences/42/{Address.Version}/{Hash}"));
+    }
+
+    [Fact]
     public async Task Artifact_ReturnsServiceUnavailableForAzureStorageFailuresWithoutLeakingProviderDetails()
     {
         using var factory = new RestHostFactory(
