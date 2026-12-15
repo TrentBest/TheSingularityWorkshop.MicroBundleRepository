@@ -1,3 +1,36 @@
+# Branch reconciliation — live owner review
+
+## Live refresh — 2026-12-15 UTC
+
+**Audited development head:** `32fa947bf437f963080031dded838fd907c35094`  
+**Live remote branch count:** 8. Required canonical pair: `development` + `master`.  
+**Result:** six noncanonical branches remain. Every one is divergent and has branch-only history. **No branch is marked READY FOR OWNER DELETION in this refresh.** The comparisons below are against the current development head; ahead commits are not automatically safe or useful to merge.
+
+| Branch | Ahead / behind `development` | Open PR | Current evidence and disposition |
+|---|---:|---|---|
+| `development` | — | — | Canonical active integration branch; retain |
+| `master` | — | — | Canonical released baseline; retain unchanged |
+| `docs/visual-readme` | 36 / 652 | — | 27 changed paths include historical README/workflow/package edits, three visual assets whose paths now exist in development, and obsolete Core assembly-payload/FSM_COS materializer changes. Retain only pending final asset/content comparison; do not merge wholesale. |
+| `feature/ontology-address-mapping` | 35 / 413 | [PR #31](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/pull/31), open/draft | Its ontology + version + digest concept is already implemented in development through durable identity bindings. The branch's replacement numeric-address model conflicts with the compatibility-preserving contract. Keep draft for selective review; do not merge/rebase wholesale. |
+| `fix/repository-boundary` | 36 / 652 | — | 15 changed paths include historical boundary diagrams/docs and obsolete REST materializer/catalog code. Current architecture and publication boundaries have since evolved. Retain pending final visual/document comparison; no wholesale merge. |
+| `release-prep/core-1.0.0` | 59 / 652 | — | Unique theory candidates: `CORE_CONTRACT.md`, `FEDERATED_HOSTING.md`, `PACKAGE_BUILD_GRAPH.md`, `REPOSITORY_THEORY.md`, and federation diagram. Also contains stale package/workflow and Core assembly-envelope/materializer changes. Preserve docs for selective modernization; no release authorization. |
+| `release-prep/rest-1.0.0` | 28 / 652 | — | Unique `REST_RELEASE_1_0.md` checklist and release-frontier diagram; accompanying package/workflow and assembly-materializer changes are stale. Preserve the documentation for modernization; no release authorization. |
+| `work/microbundle-artifact-discovery` | 104 / 652 | [PR #21](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/pull/21), open/draft | Bounded pagination is already implemented in development via separate `IMicroBundleArtifactCatalog`, preserving `IMicroBundleRepositoryObserver` and exact Get/Put separation. Candidate also contains semantic metadata, assembly envelope/materializer, README and workflow deltas. Keep draft for selective review; do not merge/rebase wholesale. |
+
+### Current branch-policy evidence
+
+- Sith Policy remains fail-closed because the remote inventory is not exactly `master` + `development`. Latest confirmed exact-head failure: [run #49441981271](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49441981271); the newer run for the documentation/site candidate is pending at the time of this audit.
+- No branch was deleted, merged, force-pushed, or rewritten. No PR was closed.
+- Package publication remains skipped/disabled. Pages deployment remains separately gated and has not been authorized.
+- The two open draft PRs were given current development reconciliation comments: [PR #21 comment](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/pull/21#issuecomment-7720543007) and [PR #31 comment](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/pull/31#issuecomment-7720543485).
+- Branch-only content is preserved as candidate documentation/assets; the release-prep branches do not authorize a 1.0.0 release, and old assembly loading/materialization work is not accepted into the repository boundary.
+
+### Owner disposition
+
+**READY FOR OWNER DELETION: none from this refresh.** The six branches above remain preserved because each is divergent and contains unique or not-yet-finally-dispositioned content. The owner can decide whether to retain or manually delete after reviewing the exact remote heads and the listed salvage candidates. No automated cleanup is authorized.
+
+---
+
 # Branch reconciliation — current audit
 
 ## Live refresh — 2026-12-07 (supersedes earlier deletion dispositions)
