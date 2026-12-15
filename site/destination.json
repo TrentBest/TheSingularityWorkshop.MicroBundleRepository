@@ -153,6 +153,16 @@
         "regression": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/036e1b6a78b9776b25328a1bc9ec1a87415667bf",
         "validation": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49441981392"
       }
+    },
+    {
+      "claim": "Federation is an architectural interoperability possibility, not an implemented repository service: no federated directory, admission/trust/licensing plane, cross-repository routing, failover, or publisher attestation is claimed.",
+      "classification": "not-claimed",
+      "source": "docs/FEDERATION_STATUS.md"
+    },
+    {
+      "claim": "The exact-head documentation now distinguishes the implemented artifact-delivery foundation from future federation/governance responsibilities.",
+      "classification": "implemented",
+      "source": "docs/ARCHITECTURE.md"
     }
   ],
   "interactionMode": "domain-specific-instrument",
