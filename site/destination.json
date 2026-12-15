@@ -138,6 +138,21 @@
       "claim": "Local catalog updates are serialized last-writer-wins. The current IExperienceCatalog contract has no compare-and-swap parameter, so cross-process transactional conflict resolution is not claimed.",
       "classification": "implemented",
       "source": "docs/LOCAL_EXPERIENCE_PROVIDERS.md"
+    },
+    {
+      "claim": "Azure portable identity writes persist a repository-local binding with ETag-conditional index commit after immutable artifact bytes are written; an interrupted index commit can leave an orphan artifact but never a false binding.",
+      "classification": "implemented",
+      "source": "src/Azure/TheSingularityWorkshop.MicroBundleRepository.Azure/AzureMicroBundleIdentityRepository.cs"
+    },
+    {
+      "claim": "Concurrent portable preload is rejected before a second repository request or slot reservation; failed materialization releases the guard and permits retry without partial slot publication.",
+      "classification": "verified",
+      "source": "tests/FSM_COS/TheSingularityWorkshop.MicroBundleRepository.FSM_COS.Tests/RestPortableMicroBundleCatalogTests.cs",
+      "evidence": {
+        "implementation": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/e74349894b46228d5dedbc535e466ce5ede3f33e",
+        "regression": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/036e1b6a78b9776b25328a1bc9ec1a87415667bf",
+        "validation": "https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49441981392"
+      }
     }
   ],
   "interactionMode": "domain-specific-instrument",
