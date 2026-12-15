@@ -4,6 +4,9 @@ using System.Text;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using TheSingularityWorkshop.MicroBundleRepository.Core;
 using Xunit;
 
 namespace TheSingularityWorkshop.MicroBundleRepository.Rest.Host.Tests;
@@ -169,6 +172,20 @@ public sealed class MicroBundleWriteSecurityTests
     }
 
     [Fact]
+    public async Task PortableIdentity_ResolveReturnsServiceUnavailableWhenIdentityStorageFails()
+    {
+        using var factory = new RestHostFactory(failIdentityResolution: true);
+        using var client = factory.CreateClient();
+        var hash = new string('a', 64);
+
+        using var response = await client.GetAsync(
+            $"/api/microbundles/identity?ontology=workshop%2Fexample&version=1.0.0&contentHash={hash}");
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+        Assert.Contains("temporarily unavailable", await response.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public async Task Cors_DoesNotGrantCrossOriginAccessWhenNoOriginsAreConfigured()
     {
         using var factory = new RestHostFactory();
@@ -220,7 +237,7 @@ public sealed class MicroBundleWriteSecurityTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
-    private sealed class RestHostFactory(bool configureKey = false, string? allowedCorsOrigin = null, long? maxRequestBytes = null) : WebApplicationFactory<Program>
+    private sealed class RestHostFactory(bool configureKey = false, string? allowedCorsOrigin = null, long? maxRequestBytes = null, bool failIdentityResolution = false) : WebApplicationFactory<Program>
     {
         private readonly string _localRoot = Path.Combine(
             Path.GetTempPath(), "mbrepo-write-tests", Guid.NewGuid().ToString("N"));
@@ -240,6 +257,40 @@ public sealed class MicroBundleWriteSecurityTests
                     settings["Repository:WorkshopPublisherKey"] = "test-only-write-key";
                 configuration.AddInMemoryCollection(settings);
             });
+
+            if (failIdentityResolution)
+            {
+                builder.ConfigureServices(services =>
+                {
+                    services.RemoveAll<IMicroBundleIdentityRepository>();
+                    services.AddSingleton<IMicroBundleIdentityRepository, FailingIdentityRepository>();
+                });
+            }
         }
+    }
+
+    private sealed class FailingIdentityRepository : IMicroBundleIdentityRepository
+    {
+        private static IOException StorageFailure() => new("private identity storage detail");
+
+        public ValueTask<MicroBundleIdentityBinding> PutAsync(
+            string ontology, string version, ReadOnlyMemory<byte> content, CancellationToken cancellationToken = default) =>
+            ValueTask.FromException<MicroBundleIdentityBinding>(StorageFailure());
+
+        public ValueTask<MicroBundleIdentityBinding?> ResolveAsync(
+            MicroBundleArtifactIdentity identity, CancellationToken cancellationToken = default) =>
+            ValueTask.FromException<MicroBundleIdentityBinding?>(StorageFailure());
+
+        public ValueTask<MicroBundleIdentityBinding?> ResolveAsync(
+            ulong bundleId, CancellationToken cancellationToken = default) =>
+            ValueTask.FromException<MicroBundleIdentityBinding?>(StorageFailure());
+
+        public ValueTask<MicroBundleArtifact?> GetAsync(
+            MicroBundleArtifactAddress address, CancellationToken cancellationToken = default) =>
+            ValueTask.FromException<MicroBundleArtifact?>(StorageFailure());
+
+        public ValueTask PutAsync(
+            MicroBundleArtifact artifact, CancellationToken cancellationToken = default) =>
+            ValueTask.FromException(StorageFailure());
     }
 }
