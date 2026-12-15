@@ -26,6 +26,7 @@ public sealed class RestPortableMicroBundleCatalog : IMicroBundleCatalog
     private IReadOnlyDictionary<ulong, IMicroBundle> _loaded =
         new Dictionary<ulong, IMicroBundle>();
     private PlatformMicroBundleDomainBindingSet? _bindings;
+    private bool _preloadInProgress;
 
     public RestPortableMicroBundleCatalog(
         RestMicroBundleRepository repository,
@@ -61,6 +62,30 @@ public sealed class RestPortableMicroBundleCatalog : IMicroBundleCatalog
         if (roots.Length == 0)
             throw new ArgumentException("At least one portable root reference is required.", nameof(rootReferences));
 
+        lock (_gate)
+        {
+            if (_preloadInProgress || _bindings is not null || _loaded.Count != 0)
+                throw new InvalidOperationException(
+                    "This portable catalog is already staging or contains a published closure. Use an isolated catalog to stage another Experience.");
+
+            _preloadInProgress = true;
+        }
+
+        try
+        {
+            return await PreloadClosureCoreAsync(roots, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            lock (_gate)
+                _preloadInProgress = false;
+        }
+    }
+
+    private async Task<PlatformMicroBundleDomainBindingSet> PreloadClosureCoreAsync(
+        PortableMicroBundleReference[] roots,
+        CancellationToken cancellationToken)
+    {
         var pending = new Queue<PortableMicroBundleReference>(roots);
         var revisionsByOntology = new Dictionary<string, PortableMicroBundleReference>(StringComparer.Ordinal);
         var staged = new Dictionary<string, (PortableMicroBundleReference Reference, IMicroBundle Bundle, string VerifiedSha256)>(StringComparer.Ordinal);
