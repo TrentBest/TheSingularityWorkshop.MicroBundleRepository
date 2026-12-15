@@ -121,7 +121,7 @@ public sealed class ExperienceEndpointTests
     {
         using var factory = new RestHostFactory(
             new FakeCatalog(null),
-            new FakeExperienceRepository(new Azure.RequestFailedException(503, "private storage endpoint detail")));
+            new FakeExperienceRepository(new global::Azure.RequestFailedException(503, "private storage endpoint detail")));
         using var client = factory.CreateClient();
 
         var response = await client.GetAsync($"/api/experiences/42/{Address.Version}/{Hash}");
