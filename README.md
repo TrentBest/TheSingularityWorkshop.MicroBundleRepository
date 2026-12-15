@@ -122,7 +122,7 @@ The repository preserves the existing `MicroBundleArtifactAddress` contract whil
 - **Local numeric ID:** a non-zero storage handle allocated by this repository. It is not globally portable and must not be authored into an Experience manifest.
 - **Domain/runtime identity:** `MicroBundleDescriptor.Id` and numeric dependency references remain a separate MicroBundleDomain/FSM_COS contract.
 
-The mapping is one-to-one and durable. Re-ingesting the same complete revision returns its existing binding; conflicting, corrupt, missing, or mismatched bindings fail closed. The repository computes the SHA-256 from the supplied bytes and verifies the immutable artifact before exposing a binding. The repository-local storage handle must never be substituted for the domain/runtime ID. See [Portable identity reconciliation](docs/IDENTITY_RECONCILIATION.md) for the remaining cross-repository proof.
+The mapping is one-to-one and durable. Re-ingesting the same complete revision returns its existing binding; conflicting, corrupt, missing, or mismatched bindings fail closed. The repository computes the SHA-256 from the supplied bytes and verifies the immutable artifact before exposing a binding. The REST identity-binding response includes the repository-local `BundleId` for repository-scoped compatibility routes; that handle is not a secret or a portable identity and must never be substituted for the domain/runtime ID. Cross-repository consumers retain the portable tuple. See [Portable identity reconciliation](docs/IDENTITY_RECONCILIATION.md) for the remaining cross-repository proof.
 
 The physical Azure location remains repository-local and deterministic:
 
