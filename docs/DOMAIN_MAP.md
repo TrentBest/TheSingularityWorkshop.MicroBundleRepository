@@ -100,3 +100,15 @@ Keep the first proven slice deliberately narrow:
 7. Repeat against Azure only after a configured integration environment is available.
 
 The source of truth is the code and tests linked above. The diagram in [microbundle-lifecycle.svg](images/microbundle-lifecycle.svg) is a visual index, not a substitute for tests.
+
+
+## Current preload-staging verification — 2026-12-15 UTC
+
+The portable catalog staging guard now has explicit regression coverage for both concurrent admission and retry after a failed staging attempt:
+
+- A second preload caller arriving while the first is blocked in repository I/O is rejected before issuing another repository request or reserving platform slots.
+- A materializer failure releases the in-progress guard; the failed attempt leaves no slot assignment or published catalog binding, and a subsequent attempt can successfully preload the closure.
+
+Exact-head Build and Test [#49441981392](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/49441981392) passed both the standard test job and the source-integrated build/test job at [036e1b6](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/036e1b6a78b9776b25328a1bc9ec1a87415667bf). Package verification, CiAi observation, and Pages artifact validation passed on the immediately preceding documentation candidate [2172ac4](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/commit/2172ac45f83ff8c151557e9daefe2a79a54f57d4); the Pages deployment and package publication jobs were skipped. Subsequent visitor-copy and branch-audit documentation commits have their own CI/Pages workflows pending and are not represented as passed here.
+
+The latest live branch inventory is eight refs: `development`, `master`, and six noncanonical branches. The refreshed [branch reconciliation audit](BRANCH_RECONCILIATION.md) compares all six against development head `abd5b791e39149bfd2ed6062bf89c55eb26d9389`; none is approved for deletion in that refresh. Sith policy remains fail-closed until the owner manually reconciles the exact canonical pair.
