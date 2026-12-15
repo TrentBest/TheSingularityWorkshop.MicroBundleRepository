@@ -191,3 +191,8 @@ Local REST tests prove the upload → publish → lookup → retrieve → unpubl
 A published Experience can be stored, retrieved, and read back; **end-to-end portable Experience manifest interpretation, FSM_COS activation, and host lifecycle integration are not yet claimed complete**. Publication pointers remain separate from immutable artifact identity, and public retrieval is read-only. Mutation requires the Workshop publisher authorization boundary.
 
 The Local filesystem implementation and its consistency limits are documented in [Local Experience artifact providers](LOCAL_EXPERIENCE_PROVIDERS.md). It uses create-only immutable artifact files and a separately locked, last-writer-wins publication pointer; it does not claim compare-and-swap semantics or parent-directory fsync durability.
+
+
+## Federation boundary and current scope
+
+The Core contract can be implemented by independently operated repositories, but that interoperability does not itself create a federation service. The current repository does not provide a federated directory, source admission, trust/licensing policy, cross-repository routing, or failover. Those responsibilities belong to a separate federation/governance layer. See [Repository federation: boundary and implementation status](FEDERATION_STATUS.md) for the explicit implemented-versus-proposed boundary.
