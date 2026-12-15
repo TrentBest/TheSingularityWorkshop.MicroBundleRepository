@@ -91,6 +91,49 @@ public sealed class ExperienceEndpointTests
     }
 
     [Fact]
+    public async Task Publication_ReturnsServiceUnavailableWhenCatalogStorageFails()
+    {
+        using var factory = new RestHostFactory(
+            new FakeCatalog(null, new IOException("Storage unavailable.")),
+            new FakeExperienceRepository(null));
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync("/api/experiences/42/publication");
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Artifact_ReturnsServiceUnavailableWhenStorageReadFails()
+    {
+        using var factory = new RestHostFactory(
+            new FakeCatalog(null),
+            new FakeExperienceRepository(new IOException("Storage unavailable.")));
+        using var client = factory.CreateClient();
+
+        var response = await client.GetAsync($"/api/experiences/42/{Address.Version}/{Hash}");
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Artifact_WriteReturnsServiceUnavailableWhenStorageWriteFails()
+    {
+        using var factory = new RestHostFactory(
+            new FakeCatalog(null),
+            new FakeExperienceRepository(new IOException("Storage unavailable.")),
+            configureWriteKey: true);
+        using var client = factory.CreateClient();
+        client.DefaultRequestHeaders.Add("X-Workshop-Publisher-Key", "test-write-key");
+
+        var response = await client.PutAsJsonAsync(
+            $"/api/experiences/42/{Address.Version}/{Hash}",
+            new ExperienceArtifactWriteDto(42, Address.Version, Hash, Convert.ToBase64String(Payload)));
+
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, response.StatusCode);
+    }
+
+    [Fact]
     public async Task Publication_RejectsInvalidExperienceId()
     {
         using var factory = new RestHostFactory(
@@ -347,14 +390,23 @@ public sealed class ExperienceEndpointTests
         }
     }
 
-    private sealed class FakeCatalog(ExperiencePublication? publication) : IExperienceCatalog
+    private sealed class FakeCatalog(
+        ExperiencePublication? publication,
+        Exception? getException = null) : IExperienceCatalog
     {
+        private readonly Exception? _getException = getException;
         public ExperiencePublication? CurrentPublication { get; private set; } = publication;
 
         public ValueTask<ExperiencePublication?> GetPublishedAsync(
             ulong experienceId,
-            CancellationToken cancellationToken = default) =>
-            ValueTask.FromResult(CurrentPublication?.ExperienceId == experienceId ? CurrentPublication : null);
+            CancellationToken cancellationToken = default)
+        {
+            if (_getException is not null)
+                return ValueTask.FromException<ExperiencePublication?>(_getException);
+
+            return ValueTask.FromResult(
+                CurrentPublication?.ExperienceId == experienceId ? CurrentPublication : null);
+        }
 
         public ValueTask PublishAsync(
             ExperiencePublication publication,
@@ -397,6 +449,9 @@ public sealed class ExperienceEndpointTests
             CancellationToken cancellationToken = default)
         {
             WasWritten = true;
+            if (_result is Exception exception)
+                return ValueTask.FromException(exception);
+
             _result = artifact;
             return ValueTask.CompletedTask;
         }
