@@ -51,7 +51,7 @@
       "source": "docs/IDENTITY_RECONCILIATION.md"
     },
     {
-      "claim": "Repository-local storage handles are private and never become portable identity.",
+      "claim": "Repository-local numeric handles are scoped to one repository and never become portable identity; REST binding responses may expose the local handle for repository-scoped compatibility routes.",
       "classification": "implemented",
       "source": "docs/IDENTITY_RECONCILIATION.md"
     },
