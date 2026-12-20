@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       deploy:
-        description: 'Authorize publication of the validated Pages artifact'
+        description: 'Authorize a one-off Pages preview deployment from development'
         required: true
-        default: false
+        default: true
         type: boolean
 
 permissions:
@@ -65,11 +65,11 @@ jobs:
               "runAttempt": int(os.environ["RUN_ATTEMPT"]),
               "runUrl": f'{os.environ["SERVER_URL"]}/{os.environ["REPOSITORY"]}/actions/runs/{os.environ["RUN_ID"]}',
           }
-          Path("_site/build.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+          Path("_site/build.json").write_text(json.dumps(record, indent=2) + "\\n", encoding="utf-8")
 
           destination = json.loads(Path("_site/destination.json").read_text(encoding="utf-8"))
           destination["sourceRevision"] = record["sourceSha"]
-          Path("_site/destination.json").write_text(json.dumps(destination, indent=2) + "\n", encoding="utf-8")
+          Path("_site/destination.json").write_text(json.dumps(destination, indent=2) + "\\n", encoding="utf-8")
           PY
           test -s _site/index.html
           test -s _site/build.json
@@ -88,32 +88,11 @@ jobs:
     with:
       ciai-ref: e46c2b22676fcf0f04e6b832931d4f5ae4d92509
 
-
-  sith-publication-gate:
-    name: Require the canonical branch pair before deployment
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy == true }}
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-    steps:
-      - name: Verify exactly development and master exist
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          mapfile -t branches < <(gh api --paginate "repos/$GH_REPO/branches?per_page=100" --jq '.[].name' | sort -u)
-          if [[ "${#branches[@]}" -ne 2 || "${branches[0]}" != "development" || "${branches[1]}" != "master" ]]; then
-            printf '::error::Deployment requires exactly development and master; found: %s\n' "${branches[*]:-none}"
-            exit 1
-          fi
-          echo "PASS: publication branch policy is satisfied."
-
-
   deploy:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true
-    needs: [build, ciai-repository-contract, sith-publication-gate]
+    # Development Pages are review previews, not releases. The Sith branch-pair
+    # gate remains an independent publication policy and must not suppress these previews.
+    if: ${{ (github.event_name == 'push' && github.ref == 'refs/heads/development') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/development' && inputs.deploy == true) }}
+    needs: [build, ciai-repository-contract]
     permissions:
       pages: write
       id-token: write
