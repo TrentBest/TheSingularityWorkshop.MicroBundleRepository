@@ -65,11 +65,11 @@ jobs:
               "runAttempt": int(os.environ["RUN_ATTEMPT"]),
               "runUrl": f'{os.environ["SERVER_URL"]}/{os.environ["REPOSITORY"]}/actions/runs/{os.environ["RUN_ID"]}',
           }
-          Path("_site/build.json").write_text(json.dumps(record, indent=2) + "\\n", encoding="utf-8")
+          Path("_site/build.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
 
           destination = json.loads(Path("_site/destination.json").read_text(encoding="utf-8"))
           destination["sourceRevision"] = record["sourceSha"]
-          Path("_site/destination.json").write_text(json.dumps(destination, indent=2) + "\\n", encoding="utf-8")
+          Path("_site/destination.json").write_text(json.dumps(destination, indent=2) + "\n", encoding="utf-8")
           PY
           test -s _site/index.html
           test -s _site/build.json
