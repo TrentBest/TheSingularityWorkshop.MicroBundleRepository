@@ -1,5 +1,42 @@
 # Branch reconciliation — live owner review
 
+## Live refresh — 2026-12-20 UTC
+
+**Audited development head:** `50b5a7ec4ff4514c6be64989cb595fb5703c3047`  
+**Live remote branch count:** 8. Required canonical pair: `development` + `master`.  
+**Result:** six noncanonical branches remain. This refresh records inventory and preservation status only; no branch is approved for automated deletion.
+
+| Branch | Current evidence and disposition |
+|---|---|
+| `development` | Canonical active integration branch; retain |
+| `master` | Canonical released baseline; retain unchanged |
+| `docs/visual-readme` | Preserve pending owner review of visual/documentation content; no wholesale merge |
+| `feature/ontology-address-mapping` | Open draft PR #31; durable portable identity bindings already exist in development. Preserve for selective review; no wholesale merge |
+| `fix/repository-boundary` | Preserve pending owner review of historical boundary and REST material |
+| `release-prep/core-1.0.0` | Preserve unique theory/federation documentation for selective review; no release authorization |
+| `release-prep/rest-1.0.0` | Preserve unique REST release documentation for modernization; no release authorization |
+| `work/microbundle-artifact-discovery` | Open draft PR #21; bounded pagination is already implemented through the separate `IMicroBundleArtifactCatalog`. Preserve candidate metadata/docs for selective review; no wholesale merge |
+
+### Current validation and preview evidence
+
+- Development Pages preview is live at https://trentbest.github.io/TheSingularityWorkshop.MicroBundleRepository/.
+- Exact source: `50b5a7ec4ff4514c6be64989cb595fb5703c3047`.
+- Pages run [#182](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/50596872516): build, pinned CiAi repository-contract validation, and deployment all succeeded.
+- Build and Test [#883](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/50596872336): standard tests and source-integration tests succeeded.
+- Package verification [#871](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/50596872344) succeeded; canonical branch-pair gate and publish job were skipped. No NuGet package was published.
+- CiAi Repository Observation [#419](https://github.com/TrentBest/TheSingularityWorkshop.MicroBundleRepository/actions/runs/50596872342) succeeded.
+- Sith Policy remains fail-closed because eight branches exist rather than exactly `development` + `master`. The Pages preview is deliberately independent of that publication policy.
+
+### Owner disposition
+
+All six extra branches remain preserved. The owner should review each branch's exact remote head and unique content before deciding whether to adopt, archive, or delete it. No branch was deleted, merged, force-pushed, or rewritten. No PR was closed. The two draft PRs remain open for selective review.
+
+The Pages workflow now deploys validated pushes to `development`; pull requests build/validate without deploying. This is a review preview only, not a release or package publication.
+
+---
+
+# Branch reconciliation — live owner review
+
 ## Live refresh — 2026-12-15 UTC
 
 **Audited development head:** `abd5b791e39149bfd2ed6062bf89c55eb26d9389`  
